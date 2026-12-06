@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#059669" />
@@ -81,6 +78,7 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -269,22 +267,28 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span id="cloudSyncStatusBadge"
           class="text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 whitespace-nowrap transition-colors"
-          title="يتم حفظ جميع التعديلات والسيناريوهات تلقائياً في ذاكرة المتصفح">
+          title="يتم حفظ آخر تعديلات الجلسة تلقائياً في ذاكرة المتصفح دون تغيير السيناريو الأصلي">
           <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
           <span id="cloudSyncStatusText">محفوظ تلقائياً ✓</span>
         </span>
+        <button type="button" onclick="saveLastSessionState()"
+          title="حفظ آخر تعديلات عملتها الآن كجلسة عمل فقط دون تعديل السيناريو المحفوظ"
+          class="text-xs font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+          <i data-lucide="save" class="w-3.5 h-3.5 text-sky-700"></i>
+          <span id="btnSaveLastStateLabel">حفظ آخر تعديل</span>
+        </button>
         <button type="button" onclick="resetToDefaults()"
           class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
           <span>استعادة الافتراضي</span>
         </button>
-        <button type="button" onclick="exportToExcel()"
+        <button type="button" id="btnExportExcel" onclick="exportToExcel()"
           class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
           <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-          <span>تصدير Excel / Google Sheets</span>
+          <span id="btnExportExcelLabel">تصدير Excel (.xlsx)</span>
         </button>
       </div>
     </div>
@@ -1192,10 +1196,15 @@
               <span>استيراد</span>
             </button>
             <input type="file" id="scenariosImportInput" accept=".json,application/json" class="hidden" onchange="handleImportScenariosFile(event)" />
+            <button type="button" id="btnUpdateActiveScenario" onclick="updateActiveScenario()"
+              class="hidden text-xs font-extrabold bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-xs">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span id="btnUpdateActiveScenarioLabel">حفظ التعديلات على السيناريو</span>
+            </button>
             <button type="button" onclick="saveCurrentScenario()"
               class="text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-xs">
               <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
-              <span>حفظ السيناريو الحالي</span>
+              <span>حفظ كسيناريو جديد</span>
             </button>
           </div>
         </div>
@@ -1434,6 +1443,7 @@
     const STORAGE_KEY = 'apartment_calculator_state_v8';
     const SCENARIOS_STORAGE_KEY = 'apartment_calculator_scenarios_v8';
     const DEFAULT_SCENARIO_ID_KEY = 'apartment_calculator_default_scenario_id_v8';
+    const ACTIVE_SCENARIO_ID_KEY = 'apartment_calculator_active_scenario_id_v8';
     const WINDOW_PERSIST_PREFIX = 'APARTMENT_CALC_BUNDLE_V1:';
     const ANCHOR_DATE_ISO = '2026-12-04';
     const ANCHOR_BALANCE_EGP = 3359435;
@@ -1678,6 +1688,7 @@
     let appState = getDefaultState();
     let savedScenariosList = getBuiltinScenarios();
     let defaultScenarioId = null;
+    let activeScenarioId = null;
     window.appState = appState;
     window.savedScenariosList = savedScenariosList;
     let activeRenamingScenarioId = null;
@@ -1752,7 +1763,7 @@
         textEl.textContent = customLabel || 'جاري الحفظ...';
       } else {
         badge.className = 'text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 whitespace-nowrap transition-colors';
-        badge.title = 'يتم حفظ جميع التعديلات والسيناريوهات تلقائياً في ذاكرة المتصفح';
+        badge.title = 'يتم حفظ آخر تعديلات الجلسة تلقائياً في ذاكرة المتصفح دون تغيير السيناريو الأصلي';
         textEl.textContent = customLabel || 'محفوظ تلقائياً ✓';
       }
     }
@@ -1762,6 +1773,7 @@
       let stateObj = null;
       let scenariosArr = null;
       let defScId = null;
+      let actScId = null;
 
       try {
         if (typeof window.name === 'string' && window.name.startsWith(WINDOW_PERSIST_PREFIX)) {
@@ -1770,6 +1782,7 @@
             if (parsed.appState && typeof parsed.appState === 'object') stateObj = parsed.appState;
             if (Array.isArray(parsed.savedScenariosList)) scenariosArr = parsed.savedScenariosList;
             if (parsed.defaultScenarioId) defScId = parsed.defaultScenarioId;
+            if (parsed.activeScenarioId) actScId = parsed.activeScenarioId;
           }
         }
       } catch (e) {}
@@ -1787,9 +1800,11 @@
         }
         const rawDefSc = localStorage.getItem(DEFAULT_SCENARIO_ID_KEY);
         if (rawDefSc) defScId = rawDefSc;
+        const rawActSc = localStorage.getItem(ACTIVE_SCENARIO_ID_KEY);
+        if (rawActSc) actScId = rawActSc;
       } catch (e) {}
 
-      if (!stateObj || !scenariosArr || !defScId) {
+      if (!stateObj || !scenariosArr || !defScId || !actScId) {
         try {
           if (!stateObj) {
             const sState = sessionStorage.getItem(STORAGE_KEY);
@@ -1803,10 +1818,14 @@
             const sDef = sessionStorage.getItem(DEFAULT_SCENARIO_ID_KEY);
             if (sDef) defScId = sDef;
           }
+          if (!actScId) {
+            const sAct = sessionStorage.getItem(ACTIVE_SCENARIO_ID_KEY);
+            if (sAct) actScId = sAct;
+          }
         } catch (e) {}
       }
 
-      return { stateObj, scenariosArr, defScId };
+      return { stateObj, scenariosArr, defScId, actScId };
     }
 
     function normalizeLoadedState(rawState) {
@@ -1825,26 +1844,32 @@
     }
 
     function loadScenarios() {
-      const { scenariosArr, defScId } = readPersistedBundle();
+      const { scenariosArr, defScId, actScId } = readPersistedBundle();
       if (Array.isArray(scenariosArr) && scenariosArr.length > 0) {
         savedScenariosList = scenariosArr;
       } else {
         savedScenariosList = getBuiltinScenarios();
       }
       defaultScenarioId = (defScId && savedScenariosList.some(s => s.id === defScId)) ? defScId : null;
+      activeScenarioId = (actScId && savedScenariosList.some(s => s.id === actScId)) ? actScId : null;
       window.savedScenariosList = savedScenariosList;
     }
 
     function loadState() {
       const { stateObj } = readPersistedBundle();
-      appState = normalizeLoadedState(stateObj);
-      if (defaultScenarioId) {
-        const defSc = savedScenariosList.find(s => s.id === defaultScenarioId);
-        if (defSc && defSc.preset) {
-          if (defSc.preset.fullState) {
-            appState = normalizeLoadedState(JSON.parse(JSON.stringify(defSc.preset.fullState)));
-          } else {
-            Object.assign(appState, JSON.parse(JSON.stringify(defSc.preset)));
+      if (stateObj && typeof stateObj === 'object') {
+        appState = normalizeLoadedState(stateObj);
+      } else {
+        appState = getDefaultState();
+        if (defaultScenarioId) {
+          const defSc = savedScenariosList.find(s => s.id === defaultScenarioId);
+          if (defSc && defSc.preset) {
+            if (defSc.preset.fullState) {
+              appState = normalizeLoadedState(JSON.parse(JSON.stringify(defSc.preset.fullState)));
+            } else {
+              Object.assign(appState, JSON.parse(JSON.stringify(defSc.preset)));
+            }
+            activeScenarioId = defaultScenarioId;
           }
         }
       }
@@ -1890,6 +1915,8 @@
         localStorage.setItem(SCENARIOS_STORAGE_KEY, serializedScenarios);
         if (defaultScenarioId) localStorage.setItem(DEFAULT_SCENARIO_ID_KEY, defaultScenarioId);
         else localStorage.removeItem(DEFAULT_SCENARIO_ID_KEY);
+        if (activeScenarioId) localStorage.setItem(ACTIVE_SCENARIO_ID_KEY, activeScenarioId);
+        else localStorage.removeItem(ACTIVE_SCENARIO_ID_KEY);
       } catch (e) {}
 
       try {
@@ -1897,6 +1924,8 @@
         sessionStorage.setItem(SCENARIOS_STORAGE_KEY, serializedScenarios);
         if (defaultScenarioId) sessionStorage.setItem(DEFAULT_SCENARIO_ID_KEY, defaultScenarioId);
         else sessionStorage.removeItem(DEFAULT_SCENARIO_ID_KEY);
+        if (activeScenarioId) sessionStorage.setItem(ACTIVE_SCENARIO_ID_KEY, activeScenarioId);
+        else sessionStorage.removeItem(ACTIVE_SCENARIO_ID_KEY);
       } catch (e) {}
 
       try {
@@ -1904,6 +1933,7 @@
           appState,
           savedScenariosList,
           defaultScenarioId,
+          activeScenarioId,
           updatedAt
         });
       } catch (e) {}
@@ -1912,6 +1942,7 @@
         appState,
         savedScenariosList,
         defaultScenarioId,
+        activeScenarioId,
         updatedAt
       });
 
@@ -1926,6 +1957,21 @@
           }, 350);
         }
       }
+    }
+
+    function saveLastSessionState() {
+      persistAllData(true);
+      const labelEl = document.getElementById('btnSaveLastStateLabel');
+      if (labelEl) {
+        labelEl.textContent = 'تم حفظ آخر تعديل ✓';
+        setTimeout(() => {
+          labelEl.textContent = 'حفظ آخر تعديل';
+        }, 2000);
+      }
+      setCloudSyncBadge(
+        window.__cloudBridge && window.__cloudBridge.isCloudActive ? 'synced' : 'local',
+        'تم حفظ آخر وضع ✓'
+      );
     }
 
     // =========================================================================
@@ -3016,10 +3062,14 @@
           } else {
             Object.assign(appState, JSON.parse(JSON.stringify(defSc.preset)));
           }
+          activeScenarioId = defaultScenarioId;
         }
+      } else {
+        activeScenarioId = null;
       }
       syncAllUIControlsFromState();
       renderDepositsLists();
+      renderScenariosBar();
       renderSimulation();
       saveState();
     }
@@ -3041,6 +3091,8 @@
     function renderScenariosBar() {
       const container = document.getElementById('scenariosListContainer');
       const restoreBtn = document.getElementById('btnRestoreDefaultScenarios');
+      const updateActiveBtn = document.getElementById('btnUpdateActiveScenario');
+      const updateActiveLabel = document.getElementById('btnUpdateActiveScenarioLabel');
       if (!container) return;
 
       const builtins = getBuiltinScenarios();
@@ -3049,17 +3101,36 @@
         restoreBtn.classList.toggle('hidden', !missingBuiltins);
       }
 
+      const activeSc = activeScenarioId ? savedScenariosList.find(s => s.id === activeScenarioId) : null;
+      if (updateActiveBtn && updateActiveLabel) {
+        if (activeSc) {
+          updateActiveBtn.classList.remove('hidden');
+          const shortName = activeSc.name.length > 26 ? activeSc.name.slice(0, 26) + '...' : activeSc.name;
+          updateActiveLabel.textContent = `حفظ التعديلات على: ${shortName}`;
+          updateActiveBtn.title = `تحديث بيانات السيناريو "${activeSc.name}" بالتعديلات الحالية مباشرة`;
+        } else {
+          updateActiveBtn.classList.add('hidden');
+        }
+      }
+
       container.innerHTML = savedScenariosList.map(sc => {
         const isDefault = defaultScenarioId === sc.id;
-        const wrapperClass = isDefault
-          ? 'inline-flex items-center rounded-xl border-2 border-amber-400 bg-amber-50/90 shadow-2xs transition overflow-hidden'
-          : 'inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50/70 hover:border-emerald-300 transition overflow-hidden';
+        const isActive = activeScenarioId === sc.id;
+        let wrapperClass = 'inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50/70 hover:border-emerald-300 transition overflow-hidden';
+        if (isActive && isDefault) {
+          wrapperClass = 'inline-flex items-center rounded-xl border-2 border-emerald-600 bg-amber-50/95 shadow-xs transition overflow-hidden';
+        } else if (isActive) {
+          wrapperClass = 'inline-flex items-center rounded-xl border-2 border-emerald-600 bg-emerald-50/90 shadow-xs transition overflow-hidden';
+        } else if (isDefault) {
+          wrapperClass = 'inline-flex items-center rounded-xl border-2 border-amber-400 bg-amber-50/90 shadow-2xs transition overflow-hidden';
+        }
+
         const starBtnClass = isDefault
           ? 'px-2 py-1.5 text-amber-500 hover:text-amber-600 transition text-xs font-black'
           : 'px-2 py-1.5 text-slate-300 hover:text-amber-500 transition text-xs';
         const starTitle = isDefault
-          ? 'السيناريو الافتراضي الحالي (اضغط لإلغاء التعيين كافتراضي)'
-          : 'تعيين كسيناريو افتراضي يفتح عليه التطبيق';
+          ? 'السيناريو الافتراضي (اضغط لإلغاء التعيين كافتراضي)'
+          : 'تعيين كسيناريو افتراضي للاستعادة';
 
         return `
         <div class="${wrapperClass}">
@@ -3068,8 +3139,9 @@
             ${isDefault ? '★' : '☆'}
           </button>
           <button type="button" onclick="applyScenario('${sc.id}')"
-            class="pl-2 pr-1 py-1.5 text-xs font-extrabold ${isDefault ? 'text-amber-950' : 'text-slate-800 hover:text-emerald-900'} text-right flex items-center gap-1.5">
+            class="pl-2 pr-1 py-1.5 text-xs font-extrabold ${isActive ? 'text-emerald-950' : (isDefault ? 'text-amber-950' : 'text-slate-800 hover:text-emerald-900')} text-right flex items-center gap-1.5">
             <span>${escapeHtmlAttr(sc.name)}</span>
+            ${isActive ? '<span class="text-[10px] font-black bg-emerald-200/90 text-emerald-900 px-1.5 py-0.5 rounded-md">مفتوح</span>' : ''}
             ${isDefault ? '<span class="text-[10px] font-black bg-amber-200/90 text-amber-900 px-1.5 py-0.5 rounded-md">افتراضي</span>' : ''}
           </button>
           <button type="button" onclick="startScenarioRename('${sc.id}')" title="تعديل اسم السيناريو"
@@ -3089,6 +3161,7 @@
       const sc = savedScenariosList.find(s => s.id === id);
       if (!sc || !sc.preset) return;
 
+      activeScenarioId = id;
       const p = sc.preset;
       if (p.fullState) {
         appState = normalizeLoadedState(JSON.parse(JSON.stringify(p.fullState)));
@@ -3097,8 +3170,31 @@
       }
       syncAllUIControlsFromState();
       renderDepositsLists();
+      renderScenariosBar();
       renderSimulation();
       saveState();
+    }
+
+    function updateActiveScenario() {
+      if (!activeScenarioId) return;
+      const sc = savedScenariosList.find(s => s.id === activeScenarioId);
+      if (!sc) return;
+
+      sc.preset = {
+        fullState: JSON.parse(JSON.stringify(appState))
+      };
+      renderScenariosBar();
+      saveState();
+
+      const toast = document.getElementById('scenarioSavedToast');
+      if (toast) {
+        toast.textContent = `تم تحديث "${sc.name}" ✓`;
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.textContent = 'تم الحفظ ✓';
+        }, 2500);
+      }
     }
 
     function saveCurrentScenario() {
@@ -3116,13 +3212,18 @@
           fullState: JSON.parse(JSON.stringify(appState))
         }
       });
+      activeScenarioId = newId;
       renderScenariosBar();
       saveState();
 
       const toast = document.getElementById('scenarioSavedToast');
       if (toast) {
+        toast.textContent = 'تم حفظ السيناريو الجديد ✓';
         toast.classList.remove('hidden');
-        setTimeout(() => toast.classList.add('hidden'), 2000);
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.textContent = 'تم الحفظ ✓';
+        }, 2000);
       }
     }
 
@@ -3161,6 +3262,7 @@
     function deleteScenario(id) {
       savedScenariosList = savedScenariosList.filter(s => s.id !== id);
       if (defaultScenarioId === id) defaultScenarioId = null;
+      if (activeScenarioId === id) activeScenarioId = null;
       if (activeRenamingScenarioId === id) cancelScenarioRename();
       renderScenariosBar();
       saveState();
@@ -3183,7 +3285,8 @@
         exportedAt: new Date().toISOString(),
         appState,
         savedScenariosList,
-        defaultScenarioId
+        defaultScenarioId,
+        activeScenarioId
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3208,6 +3311,9 @@
           }
           if (parsed.defaultScenarioId && savedScenariosList.some(s => s.id === parsed.defaultScenarioId)) {
             defaultScenarioId = parsed.defaultScenarioId;
+          }
+          if (parsed.activeScenarioId && savedScenariosList.some(s => s.id === parsed.activeScenarioId)) {
+            activeScenarioId = parsed.activeScenarioId;
           }
           if (parsed.appState && typeof parsed.appState === 'object') {
             appState = normalizeLoadedState(parsed.appState);
@@ -3286,7 +3392,6 @@
       setVal('carCount', appState.carCount);
       setVal('carFirstInstallmentDate', appState.carFirstInstallmentDate);
 
-      // إظهار/إخفاء قسم الشقة
       const aptBody = document.getElementById('aptSectionBody');
       const aptEmpty = document.getElementById('aptEmptyState');
       const btnToggleApt = document.getElementById('btnToggleApt');
@@ -3302,7 +3407,6 @@
         }
       }
 
-      // وضع التقسيط / الكاش
       const isCash = appState.paymentMode === 'cash';
       document.getElementById('installmentFieldsWrapper')?.classList.toggle('hidden', isCash);
       document.getElementById('cashFieldsWrapper')?.classList.toggle('hidden', !isCash);
@@ -3317,7 +3421,6 @@
           : 'py-2 px-3 rounded-lg text-xs font-extrabold transition text-slate-600 hover:text-slate-900';
       }
 
-      // طريقة إدخال الأقساط (قسط واحد / إجمالي المتبقي)
       const isTotalMethod = appState.installmentInputMethod === 'total';
       document.getElementById('instSingleInputGroup')?.classList.toggle('hidden', isTotalMethod);
       document.getElementById('instTotalInputGroup')?.classList.toggle('hidden', !isTotalMethod);
@@ -3332,7 +3435,6 @@
           : 'py-1.5 px-2.5 rounded-lg text-[11px] font-extrabold transition text-slate-600 hover:text-slate-900';
       }
 
-      // إظهار/إخفاء قسم السيارة
       const carBody = document.getElementById('carSectionBody');
       const carEmpty = document.getElementById('carEmptyState');
       const btnToggleCar = document.getElementById('btnToggleCar');
@@ -3350,7 +3452,6 @@
         }
       }
 
-      // وضع مقدم وأقساط السيارة
       const isCarDpAmount = appState.carDownPaymentMode === 'amount';
       document.getElementById('carDpPercentGroup')?.classList.toggle('hidden', isCarDpAmount);
       document.getElementById('carDpAmountGroup')?.classList.toggle('hidden', !isCarDpAmount);
@@ -3460,7 +3561,6 @@
     }
 
     function bindAllInputs() {
-      // أزرار الأسهم
       document.querySelectorAll('[data-step-target]').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.dataset.stepTarget;
@@ -3469,7 +3569,6 @@
         });
       });
 
-      // الحقول الرقمية والمالية الثابتة
       const staticInputIds = [
         'initialCapital', 'annualRate', 'payoutDay', 'currentCycleProfitInput',
         'horizonYears', 'downPayment', 'deliveryMaintenance', 'instAmount',
@@ -3564,7 +3663,6 @@
         });
       });
 
-      // التواريخ والقوائم المنسدلة الثابتة
       document.getElementById('transferType')?.addEventListener('change', (e) => {
         appState.transferType = e.target.value;
         renderSimulation();
@@ -3672,7 +3770,6 @@
         saveState();
       });
 
-      // تفويض الأحداث لحقول الإيداعات والاستقطاعات الديناميكية
       ['lumpSumsContainer', 'recurringContainer', 'lumpDeductionsContainer'].forEach(containerId => {
         const wrap = document.getElementById(containerId);
         if (!wrap) return;
@@ -3759,7 +3856,6 @@
       const sim = computeSimulationData(appState);
       lastSimResult = sim;
 
-      // تحديث الرصيد الأساسي وتلميحاته
       const capEl = document.getElementById('initialCapital');
       if (capEl && document.activeElement !== capEl) {
         capEl.value = sim.startingCapital.toLocaleString('en-US');
@@ -3781,7 +3877,6 @@
         }
       }
 
-      // تحديث شارة تاريخ البداية
       const startBadge = document.getElementById('startDateModeBadge');
       const startResetBtn = document.getElementById('btnResetStartDateAuto');
       if (startBadge && startResetBtn) {
@@ -3796,7 +3891,6 @@
         }
       }
 
-      // تحديث بطاقة السحب الفوري (Instant 0.25%)
       const instantBox = document.getElementById('instantNetBalanceBox');
       if (instantBox) {
         const isInstant = appState.transferType === 'instant';
@@ -3811,7 +3905,6 @@
         }
       }
 
-      // تحديث أزرار طريقة احتساب العائد الدوري
       const isMonthlyMode = appState.profitCalcMode !== 'daily_exact';
       const btnModeMonthly = document.getElementById('btnProfitModeMonthly');
       const btnModeDaily = document.getElementById('btnProfitModeDaily');
@@ -3830,7 +3923,6 @@
           : 'يحسب عائد ثاندر الفعلي يوماً بيوم (العائد السنوي ÷ 365) من يوم 30 بالشهر السابق حتى يوم الصرف.';
       }
 
-      // تحديث أزرار عائد اليوم وحقل أرباح الدورة الحالية
       const btnInc = document.getElementById('btnStartDayIncluded');
       const btnExc = document.getElementById('btnStartDayExcluded');
       if (btnInc && btnExc) {
@@ -3866,7 +3958,6 @@
         cycBreakdown.textContent = `متبقي ${sim.cycle0Info.remainingDays} يوم من أصل ${sim.cycle0Info.totalCycleDays} (حتى صرف ${formatArabicDayMonthYear(sim.cycle0Info.payoutDateISO)}) — الربح التلقائي للرصيد الأساسي: ${formatEGP(sim.cycle0Info.autoBaseProfit)} | صافي الربح الفعلي للدورة بعد حركات الشهر: ${formatEGP(sim.cycle0Info.autoNetProfit)}`;
       }
 
-      // تحديث قسم أفق المحاكاة
       const horInput = document.getElementById('horizonYears');
       if (horInput && document.activeElement !== horInput) {
         horInput.value = sim.effectiveHorizonYears;
@@ -3888,7 +3979,6 @@
         }
       }
 
-      // تحديث ملخصات الإيداعات المتكررة وتواريخ نهايتها التلقائية
       sim.recurringMeta.forEach(meta => {
         const recItem = appState.recurringDeposits.find(r => r.id === meta.id);
         if (recItem && recItem.endDateAuto) {
@@ -3904,7 +3994,6 @@
         }
       });
 
-      // تحديث ملخص وتواريخ أقساط الشقة وزر حفظ مبلغ الأقساط
       const aptSumText = document.getElementById('aptInstallmentSummaryText');
       const btnSaveInst = document.getElementById('btnSaveInstallmentAmount');
       const btnSaveInstLabel = document.getElementById('btnSaveInstallmentLabel');
@@ -3948,7 +4037,6 @@
         }
       }
 
-      // تحديث تلميحات تواريخ السيارة
       const carFirstBadge = document.getElementById('carFirstDateBadge');
       const carFirstReset = document.getElementById('btnResetCarFirstDate');
       const carFirstHint = document.getElementById('carFirstDateHint');
@@ -3970,7 +4058,6 @@
         }
       }
 
-      // تحديث الشريط العلوي السريع
       document.getElementById('stickyCapital').innerHTML = formatEGPHtml(sim.startingCapital);
       document.getElementById('stickyCommitments').innerHTML = formatEGPHtml(sim.totalCommitments);
       document.getElementById('stickyProfits').innerHTML = formatSignedEGPHtml(sim.totalProfits);
@@ -3989,7 +4076,6 @@
         stickyMinEl.className = `font-extrabold whitespace-nowrap tabular-nums ${sim.minBalance >= 0 ? 'text-slate-800' : 'text-rose-700'}`;
       }
 
-      // تحديث بطاقة التقييم الرئيسية وبدائل التفاوض
       const bannerCard = document.getElementById('statusBannerCard');
       const bannerIcon = document.getElementById('statusBannerIcon');
       const bannerTitle = document.getElementById('statusBannerTitle');
@@ -4028,7 +4114,6 @@
         }
       }
 
-      // تحديث سطر تنبؤ السيارة
       const carBannerMain = document.getElementById('carReadinessMainText');
       const carBannerSub = document.getElementById('carReadinessSubText');
       const btnApplyCar = document.getElementById('btnApplySuggestedCarDate');
@@ -4051,7 +4136,6 @@
         }
       }
 
-      // تحديث البطاقات الأربع الرئيسية
       document.getElementById('kpiTotalCost').innerHTML = formatEGPHtml(sim.totalCommitments);
       const costParts = [];
       if (sim.totalAptCost > 0) costParts.push('الشقة');
@@ -4096,12 +4180,10 @@
       kpiMinEl.className = `block w-full text-center text-xs sm:text-[13px] xl:text-[15px] font-black tabular-nums my-1.5 whitespace-nowrap ${sim.minBalance >= 0 ? 'text-slate-900' : 'text-rose-700'}`;
       document.getElementById('kpiMinBalanceSub').textContent = `في ${sim.minBalanceMonthLabel}`;
 
-      // تحديث الميزان المحاسبي الإجمالي
       document.getElementById('auditInflows').innerHTML = formatEGPHtml(sim.totalInflows);
       document.getElementById('auditProfits').innerHTML = formatSignedEGPHtml(sim.totalProfits);
       document.getElementById('auditOutflows').innerHTML = formatSignedEGPHtml(-sim.totalOutflows);
 
-      // رسم الجدول والرسم البياني
       renderCashflowTable(sim);
       renderBalanceChart(sim);
       refreshLucideIcons();
@@ -4301,93 +4383,407 @@
     }
 
     // =========================================================================
-    // 11. تصدير ملف Excel / Google Sheets منسق بالألوان والبطاقات والحدود
+    // 11. تصدير ملف Excel حقيقي (.xlsx) متوافق 100% مع الموبايل واللابتوب
     // =========================================================================
-    function exportToExcel() {
+    function getExportPlanDisplayName(sim) {
+      const activeSc = activeScenarioId
+        ? savedScenariosList.find(s => s.id === activeScenarioId)
+        : null;
+      if (activeSc && activeSc.name && activeSc.name.trim()) {
+        return activeSc.name.trim();
+      }
+
+      const hasApt = appState.aptEnabled && sim.totalAptCost > 0;
+      const hasCar = appState.carEnabled && sim.totalCarCost > 0;
+
+      if (hasApt && hasCar) {
+        return `خطة شقة ${formatShortMillion(sim.totalAptCost)} + سيارة ${formatShortMillion(sim.totalCarCost)}`;
+      }
+      if (hasApt) {
+        if (appState.paymentMode === 'cash') {
+          return `خطة شقة كاش ${formatShortMillion(sim.totalAptCost)}`;
+        }
+        const dpPart = (appState.downPayment || 0) > 0 ? ` (مقدم ${formatShortMillion(appState.downPayment)})` : '';
+        return `خطة شقة ${formatShortMillion(sim.totalAptCost)}${dpPart}`;
+      }
+      if (hasCar) {
+        return `خطة تقسيط سيارة ${formatShortMillion(sim.totalCarCost)}`;
+      }
+      return `محاكاة عوائد ثاندر (${formatShortMillion(sim.startingCapital)} - ${sim.effectiveHorizonYears} سنة)`;
+    }
+
+    function buildExportFileName(sim) {
+      const rawTitle = getExportPlanDisplayName(sim);
+      const sanitized = rawTitle
+        .replace(/[\\/:*?"<>|]/g, '-')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 75);
+      return `${sanitized} (${getTodayLocalISO()}).xlsx`;
+    }
+
+    async function exportToExcel() {
       const sim = lastSimResult || computeSimulationData(appState);
-      const showAptCol = sim.cycles.some(c => c.aptOutflow > 0);
-      const showCarCol = sim.cycles.some(c => c.carOutflow > 0);
-      const showDedCol = sim.cycles.some(c => (c.deductionOutflow + c.instantFeeOutflow) > 0);
+      const btn = document.getElementById('btnExportExcel');
+      const btnLabel = document.getElementById('btnExportExcelLabel');
 
-      let headers = `
-        <th style="background:#065f46;color:#ffffff;padding:10px;border:1px solid #047857;">تم السداد</th>
-        <th style="background:#065f46;color:#ffffff;padding:10px;border:1px solid #047857;">#</th>
-        <th style="background:#065f46;color:#ffffff;padding:10px;border:1px solid #047857;">الفترة</th>
-        <th style="background:#065f46;color:#ffffff;padding:10px;border:1px solid #047857;">تاريخ الصرف</th>
-        <th style="background:#065f46;color:#ffffff;padding:10px;border:1px solid #047857;">الرصيد الافتتاحي</th>
-        <th style="background:#065f46;color:#ffffff;padding:10px;border:1px solid #047857;">إيداعات</th>
-        <th style="background:#065f46;color:#ffffff;padding:10px;border:1px solid #047857;">عائد ثاندر</th>
-      `;
-      if (showAptCol) headers += `<th style="background:#9f1239;color:#ffffff;padding:10px;border:1px solid #881337;">التزامات الشقة</th>`;
-      if (showCarCol) headers += `<th style="background:#075985;color:#ffffff;padding:10px;border:1px solid #0c4a6e;">التزامات السيارة</th>`;
-      if (showDedCol) headers += `<th style="background:#92400e;color:#ffffff;padding:10px;border:1px solid #78350f;">استقطاعات / عمولة</th>`;
-      headers += `
-        <th style="background:#065f46;color:#ffffff;padding:10px;border:1px solid #047857;">الرصيد الختامي</th>
-        <th style="background:#065f46;color:#ffffff;padding:10px;border:1px solid #047857;">ملاحظات وأحداث</th>
-      `;
+      if (!window.ExcelJS) {
+        alert('تعذر تحميل مكتبة التصدير حالياً، تأكد من اتصالك بالإنترنت ثم أعد المحاولة.');
+        return;
+      }
 
-      const bodyRows = sim.cycles.map((c, i) => {
-        const isChecked = Boolean(appState.checkedCycles && appState.checkedCycles[c.key]);
-        const bg = c.closingBalance < 0 ? '#ffe4e6' : (i % 2 === 0 ? '#ffffff' : '#f8fafc');
-        let r = `
-          <tr style="background:${bg};">
-            <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;">${isChecked ? '✓' : ''}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;">${c.index}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;">${c.monthLabel}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${c.payoutDateSlash}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${Math.round(c.openingBalance)}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;color:#b45309;font-weight:bold;">${Math.round(c.deposits)}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;color:#047857;font-weight:bold;">${Math.round(c.profit)}</td>
-        `;
-        if (showAptCol) r += `<td style="padding:8px;border:1px solid #cbd5e1;color:#be123c;font-weight:bold;">${Math.round(c.aptOutflow)}</td>`;
-        if (showCarCol) r += `<td style="padding:8px;border:1px solid #cbd5e1;color:#0369a1;font-weight:bold;">${Math.round(c.carOutflow)}</td>`;
-        if (showDedCol) r += `<td style="padding:8px;border:1px solid #cbd5e1;color:#92400e;font-weight:bold;">${Math.round(c.deductionOutflow + c.instantFeeOutflow)}</td>`;
-        r += `
-            <td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;color:${c.closingBalance < 0 ? '#be123c' : '#0f172a'};">${Math.round(c.closingBalance)}</td>
-            <td style="padding:8px;border:1px solid #cbd5e1;">${c.notes.join(' | ') || '—'}</td>
-          </tr>
-        `;
-        return r;
-      }).join('');
+      try {
+        if (btn) btn.disabled = true;
+        if (btnLabel) btnLabel.textContent = 'جاري تجهيز الشيت...';
 
-      const htmlDoc = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
-        <head><meta charset="UTF-8" /></head>
-        <body style="font-family:Cairo,Arial,sans-serif;direction:rtl;">
-          <h2 style="color:#065f46;">Apartment Calculator — تقرير محاكاة السداد وعوائد ثاندر كلاودز</h2>
-          <table style="border-collapse:collapse;margin-bottom:16px;">
-            <tr>
-              <th style="background:#f1f5f9;padding:8px 14px;border:1px solid #cbd5e1;">رأس المال الأساسي</th>
-              <th style="background:#ffe4e6;padding:8px 14px;border:1px solid #fecdd3;">إجمالي الالتزامات</th>
-              <th style="background:#d1fae5;padding:8px 14px;border:1px solid #a7f3d0;">إجمالي أرباح ثاندر</th>
-              <th style="background:#ecfdf5;padding:8px 14px;border:1px solid #6ee7b7;">الفائض / العجز النهائي</th>
-              <th style="background:#f8fafc;padding:8px 14px;border:1px solid #cbd5e1;">نقطة الأمان الدنيا</th>
-            </tr>
-            <tr>
-              <td style="padding:8px 14px;border:1px solid #cbd5e1;font-weight:bold;">${Math.round(sim.startingCapital)}</td>
-              <td style="padding:8px 14px;border:1px solid #cbd5e1;font-weight:bold;color:#be123c;">${Math.round(sim.totalCommitments)}</td>
-              <td style="padding:8px 14px;border:1px solid #cbd5e1;font-weight:bold;color:#047857;">${Math.round(sim.totalProfits)}</td>
-              <td style="padding:8px 14px;border:1px solid #cbd5e1;font-weight:bold;color:${sim.finalBalance >= 0 ? '#047857' : '#be123c'};">${Math.round(sim.finalBalance)}</td>
-              <td style="padding:8px 14px;border:1px solid #cbd5e1;font-weight:bold;">${Math.round(sim.minBalance)} (${sim.minBalanceMonthLabel})</td>
-            </tr>
-          </table>
-          <table style="border-collapse:collapse;width:100%;">
-            <thead><tr>${headers}</tr></thead>
-            <tbody>${bodyRows}</tbody>
-          </table>
-        </body>
-        </html>
-      `;
+        const planTitle = getExportPlanDisplayName(sim);
+        const fileName = buildExportFileName(sim);
 
-      const blob = new Blob(['\ufeff' + htmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Apartment-Calculator-${getTodayLocalISO()}.xls`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'Apartment Calculator';
+        workbook.created = new Date();
+        workbook.modified = new Date();
+
+        const ws = workbook.addWorksheet('جدول التدفقات والملخص', {
+          views: [{ rightToLeft: true, state: 'frozen', ySplit: 7 }]
+        });
+
+        const showAptCol = sim.cycles.some(c => c.aptOutflow > 0);
+        const showCarCol = sim.cycles.some(c => c.carOutflow > 0);
+        const showDedCol = sim.cycles.some(c => (c.deductionOutflow + c.instantFeeOutflow) > 0);
+
+        // تعريف الأعمدة ديناميكياً حسب البنود المفعلة
+        const colDefs = [
+          { key: 'checked', header: 'تم السداد', width: 12, headerFill: 'FF065F46' },
+          { key: 'index', header: '#', width: 7, headerFill: 'FF065F46' },
+          { key: 'monthLabel', header: 'الفترة', width: 18, headerFill: 'FF065F46' },
+          { key: 'payoutDateSlash', header: 'تاريخ الصرف', width: 15, headerFill: 'FF065F46' },
+          { key: 'openingBalance', header: 'الرصيد الافتتاحي', width: 19, headerFill: 'FF1E293B' },
+          { key: 'deposits', header: 'إيداعات إضافية', width: 18, headerFill: 'FFB45309' },
+          { key: 'profit', header: 'عائد ثاندر', width: 18, headerFill: 'FF047857' }
+        ];
+        if (showAptCol) {
+          colDefs.push({ key: 'aptOutflow', header: 'التزامات الشقة', width: 19, headerFill: 'FF9F1239' });
+        }
+        if (showCarCol) {
+          colDefs.push({ key: 'carOutflow', header: 'التزامات السيارة', width: 19, headerFill: 'FF0369A1' });
+        }
+        if (showDedCol) {
+          colDefs.push({ key: 'deductionOutflow', header: 'استقطاعات / عمولة', width: 19, headerFill: 'FF92400E' });
+        }
+        colDefs.push(
+          { key: 'closingBalance', header: 'الرصيد الختامي', width: 20, headerFill: 'FF0F172A' },
+          { key: 'notes', header: 'ملاحظات وأحداث الدورة', width: 52, headerFill: 'FF065F46' }
+        );
+
+        ws.columns = colDefs.map(c => ({ key: c.key, width: c.width }));
+        const totalCols = colDefs.length;
+
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+
+        // الصف 1: العنوان الرئيسي واسم السيناريو
+        ws.mergeCells(1, 1, 1, totalCols);
+        const titleCell = ws.getCell(1, 1);
+        titleCell.value = `Apartment Calculator — ${planTitle}`;
+        titleCell.font = { name: 'Arial', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+        titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF064E3B' } };
+        titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.getRow(1).height = 36;
+
+        // الصف 2: بيانات التقرير وطريقة الحساب
+        ws.mergeCells(2, 1, 2, totalCols);
+        const subCell = ws.getCell(2, 1);
+        const calcModeText = appState.profitCalcMode === 'daily_exact'
+          ? 'يومي فعلي (ثاندر ÷ 365)'
+          : 'شهري متحفظ (خصم السحوبات أولاً ÷ 12)';
+        subCell.value = `تاريخ التصدير: ${formatArabicDayMonthYear(getTodayLocalISO())}   |   العائد السنوي: ${appState.annualRate}%   |   أفق المحاكاة: ${sim.effectiveHorizonYears} سنة (${sim.cycles.length} دورة)   |   الاحتساب: ${calcModeText}`;
+        subCell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF065F46' } };
+        subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFECFDF5' } };
+        subCell.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.getRow(2).height = 24;
+
+        // الصف 3: مسافة فاصلة
+        ws.getRow(3).height = 10;
+
+        // الصفوف 4 و 5: بطاقات المؤشرات الرئيسية (KPI Cards)
+        const kpiBlocks = [
+          {
+            title: 'رأس المال الأساسي',
+            value: Math.round(sim.startingCapital),
+            numFmt: '#,##0 "ج.م"',
+            headBg: 'FF334155',
+            bodyBg: 'FFF8FAFC',
+            valColor: 'FF0F172A'
+          },
+          {
+            title: 'إجمالي الالتزامات',
+            value: Math.round(sim.totalCommitments),
+            numFmt: '#,##0 "ج.م"',
+            headBg: 'FF9F1239',
+            bodyBg: 'FFFFF1F2',
+            valColor: 'FFBE123C'
+          },
+          {
+            title: 'إجمالي أرباح ثاندر',
+            value: Math.round(sim.totalProfits),
+            numFmt: '+#,##0;-#,##0;0 "ج.م"',
+            headBg: 'FF047857',
+            bodyBg: 'FFECFDF5',
+            valColor: 'FF047857'
+          },
+          {
+            title: sim.finalBalance >= 0 ? 'الفائض النهائي' : 'العجز النهائي',
+            value: Math.round(sim.finalBalance),
+            numFmt: '+#,##0;-#,##0;0 "ج.م"',
+            headBg: sim.finalBalance >= 0 ? 'FF065F46' : 'FFBE123C',
+            bodyBg: sim.finalBalance >= 0 ? 'FFD1FAE5' : 'FFFFE4E6',
+            valColor: sim.finalBalance >= 0 ? 'FF064E3B' : 'FF9F1239'
+          },
+          {
+            title: 'نقطة الأمان الدنيا',
+            value: `${Math.round(sim.minBalance).toLocaleString('en-US')} ج.م (${sim.minBalanceMonthLabel})`,
+            numFmt: null,
+            headBg: sim.minBalance >= 0 ? 'FF1E3A8A' : 'FF9F1239',
+            bodyBg: sim.minBalance >= 0 ? 'FFEFF6FF' : 'FFFFF1F2',
+            valColor: sim.minBalance >= 0 ? 'FF1E40AF' : 'FFBE123C'
+          }
+        ];
+
+        ws.getRow(4).height = 24;
+        ws.getRow(5).height = 28;
+
+        const baseColsPerCard = Math.floor(totalCols / kpiBlocks.length);
+        const extraCols = totalCols % kpiBlocks.length;
+        let currentColStart = 1;
+
+        kpiBlocks.forEach((kpi, idx) => {
+          const span = baseColsPerCard + (idx < extraCols ? 1 : 0);
+          const colEnd = currentColStart + span - 1;
+
+          if (span > 1) {
+            ws.mergeCells(4, currentColStart, 4, colEnd);
+            ws.mergeCells(5, currentColStart, 5, colEnd);
+          }
+
+          const hCell = ws.getCell(4, currentColStart);
+          hCell.value = kpi.title;
+          hCell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          hCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: kpi.headBg } };
+          hCell.alignment = { horizontal: 'center', vertical: 'middle' };
+
+          const vCell = ws.getCell(5, currentColStart);
+          vCell.value = kpi.value;
+          if (kpi.numFmt) vCell.numFmt = kpi.numFmt;
+          vCell.font = { name: 'Arial', size: 11, bold: true, color: { argb: kpi.valColor } };
+          vCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: kpi.bodyBg } };
+          vCell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+
+          for (let c = currentColStart; c <= colEnd; c++) {
+            ws.getCell(4, c).border = thinBorder;
+            ws.getCell(5, c).border = thinBorder;
+          }
+
+          currentColStart = colEnd + 1;
+        });
+
+        // الصف 6: مسافة فاصلة
+        ws.getRow(6).height = 12;
+
+        // الصف 7: رؤوس أعمدة الجدول
+        const headerRow = ws.getRow(7);
+        headerRow.height = 30;
+        colDefs.forEach((colDef, i) => {
+          const cell = headerRow.getCell(i + 1);
+          cell.value = colDef.header;
+          cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colDef.headerFill } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder;
+        });
+
+        // الصفوف 8 وما بعدها: بيانات الدورات
+        const dataStartRow = 8;
+        sim.cycles.forEach((c, idx) => {
+          const isChecked = Boolean(appState.checkedCycles && appState.checkedCycles[c.key]);
+          const isDeficit = c.closingBalance < 0;
+          const notesText = c.notes.length ? c.notes.join(' | ') : '—';
+
+          const rowValues = {
+            checked: isChecked ? '✓' : '',
+            index: c.index,
+            monthLabel: c.monthLabel,
+            payoutDateSlash: c.payoutDateSlash,
+            openingBalance: Math.round(c.openingBalance),
+            deposits: Math.round(c.deposits),
+            profit: Math.round(c.profit),
+            aptOutflow: Math.round(c.aptOutflow),
+            carOutflow: Math.round(c.carOutflow),
+            deductionOutflow: Math.round(c.deductionOutflow + c.instantFeeOutflow),
+            closingBalance: Math.round(c.closingBalance),
+            notes: notesText
+          };
+
+          const row = ws.addRow(rowValues);
+          const estimatedLines = Math.max(1, Math.ceil(notesText.length / 46));
+          row.height = Math.max(24, estimatedLines * 18 + 6);
+
+          let rowBgArgb = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC';
+          if (isDeficit) rowBgArgb = 'FFFFE4E6';
+          else if (isChecked) rowBgArgb = 'FFECFDF5';
+
+          colDefs.forEach((colDef, colIdx) => {
+            const cell = row.getCell(colIdx + 1);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBgArgb } };
+            cell.border = thinBorder;
+
+            let fontColor = 'FF0F172A';
+            let isBold = false;
+            let hAlign = 'center';
+
+            if (colDef.key === 'checked') {
+              fontColor = 'FF047857';
+              isBold = true;
+            } else if (colDef.key === 'index') {
+              fontColor = 'FF64748B';
+              isBold = true;
+            } else if (colDef.key === 'monthLabel') {
+              isBold = true;
+            } else if (colDef.key === 'openingBalance') {
+              cell.numFmt = '#,##0';
+              fontColor = 'FF334155';
+            } else if (colDef.key === 'deposits') {
+              cell.numFmt = '#,##0';
+              fontColor = c.deposits > 0 ? 'FFB45309' : 'FF94A3B8';
+              isBold = c.deposits > 0;
+            } else if (colDef.key === 'profit') {
+              cell.numFmt = '#,##0';
+              fontColor = c.profit > 0 ? 'FF047857' : 'FF94A3B8';
+              isBold = c.profit > 0;
+            } else if (colDef.key === 'aptOutflow') {
+              cell.numFmt = '#,##0';
+              fontColor = c.aptOutflow > 0 ? 'FFBE123C' : 'FF94A3B8';
+              isBold = c.aptOutflow > 0;
+            } else if (colDef.key === 'carOutflow') {
+              cell.numFmt = '#,##0';
+              fontColor = c.carOutflow > 0 ? 'FF0369A1' : 'FF94A3B8';
+              isBold = c.carOutflow > 0;
+            } else if (colDef.key === 'deductionOutflow') {
+              const dVal = c.deductionOutflow + c.instantFeeOutflow;
+              cell.numFmt = '#,##0';
+              fontColor = dVal > 0 ? 'FF92400E' : 'FF94A3B8';
+              isBold = dVal > 0;
+            } else if (colDef.key === 'closingBalance') {
+              cell.numFmt = '#,##0';
+              fontColor = isDeficit ? 'FFBE123C' : 'FF0F172A';
+              isBold = true;
+            } else if (colDef.key === 'notes') {
+              hAlign = 'right';
+              fontColor = 'FF334155';
+            }
+
+            cell.font = { name: 'Arial', size: 10, bold: isBold, color: { argb: fontColor } };
+            cell.alignment = {
+              horizontal: hAlign,
+              vertical: 'middle',
+              wrapText: colDef.key === 'notes'
+            };
+          });
+        });
+
+        // صف الإجماليات النهائي (Totals Row)
+        const dataEndRow = dataStartRow + sim.cycles.length - 1;
+        const totalDeposits = sim.cycles.reduce((s, c) => s + Math.round(c.deposits), 0);
+        const totalApt = sim.cycles.reduce((s, c) => s + Math.round(c.aptOutflow), 0);
+        const totalCar = sim.cycles.reduce((s, c) => s + Math.round(c.carOutflow), 0);
+        const totalDed = sim.cycles.reduce((s, c) => s + Math.round(c.deductionOutflow + c.instantFeeOutflow), 0);
+
+        const footerValues = {
+          checked: '',
+          index: '',
+          monthLabel: 'الإجمالي الكلي',
+          payoutDateSlash: `${sim.cycles.length} دورة`,
+          openingBalance: Math.round(sim.startingCapital),
+          deposits: totalDeposits,
+          profit: Math.round(sim.totalProfits),
+          aptOutflow: totalApt,
+          carOutflow: totalCar,
+          deductionOutflow: totalDed,
+          closingBalance: Math.round(sim.finalBalance),
+          notes: `صافي النتيجة بنهاية المدة: ${formatSignedEGP(sim.finalBalance)}`
+        };
+
+        const footerRow = ws.addRow(footerValues);
+        footerRow.height = 30;
+        const footerBorder = {
+          top: { style: 'double', color: { argb: 'FF065F46' } },
+          bottom: { style: 'medium', color: { argb: 'FF065F46' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+
+        colDefs.forEach((colDef, colIdx) => {
+          const cell = footerRow.getCell(colIdx + 1);
+          const colLetter = ws.getColumn(colIdx + 1).letter;
+
+          if (sim.cycles.length > 0 && ['deposits', 'profit', 'aptOutflow', 'carOutflow', 'deductionOutflow'].includes(colDef.key)) {
+            cell.value = {
+              formula: `SUM(${colLetter}${dataStartRow}:${colLetter}${dataEndRow})`,
+              result: footerValues[colDef.key]
+            };
+          }
+
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+          cell.border = footerBorder;
+
+          let fColor = 'FF0F172A';
+          if (colDef.key === 'deposits') fColor = 'FFB45309';
+          else if (colDef.key === 'profit') fColor = 'FF047857';
+          else if (colDef.key === 'aptOutflow') fColor = 'FFBE123C';
+          else if (colDef.key === 'carOutflow') fColor = 'FF0369A1';
+          else if (colDef.key === 'deductionOutflow') fColor = 'FF92400E';
+          else if (colDef.key === 'closingBalance') fColor = sim.finalBalance >= 0 ? 'FF065F46' : 'FFBE123C';
+
+          if (['openingBalance', 'deposits', 'profit', 'aptOutflow', 'carOutflow', 'deductionOutflow', 'closingBalance'].includes(colDef.key)) {
+            cell.numFmt = '#,##0';
+          }
+
+          cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: fColor } };
+          cell.alignment = {
+            horizontal: colDef.key === 'notes' ? 'right' : 'center',
+            vertical: 'middle'
+          };
+        });
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        if (btnLabel) {
+          btnLabel.textContent = 'تم تصدير الشيت ✓';
+          setTimeout(() => {
+            btnLabel.textContent = 'تصدير Excel (.xlsx)';
+          }, 2200);
+        }
+      } catch (err) {
+        alert('حدث خطأ أثناء إنشاء ملف Excel: ' + (err && err.message ? err.message : err));
+        if (btnLabel) btnLabel.textContent = 'تصدير Excel (.xlsx)';
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     // =========================================================================
@@ -4421,10 +4817,8 @@
         const idbBundle = await loadBundleFromIndexedDB();
         if (idbBundle && (idbBundle.appState || Array.isArray(idbBundle.savedScenariosList))) {
           if (idbBundle.defaultScenarioId) defaultScenarioId = idbBundle.defaultScenarioId;
+          if (idbBundle.activeScenarioId) activeScenarioId = idbBundle.activeScenarioId;
           applyCloudData(idbBundle.appState, idbBundle.savedScenariosList);
-          if (defaultScenarioId) {
-            applyScenario(defaultScenarioId);
-          }
         }
       }
 

@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#059669" />
@@ -1433,6 +1430,7 @@
     // =========================================================================
     const STORAGE_KEY = 'apartment_calculator_state_v8';
     const SCENARIOS_STORAGE_KEY = 'apartment_calculator_scenarios_v8';
+    const DEFAULT_SCENARIO_ID_KEY = 'apartment_calculator_default_scenario_id_v8';
     const WINDOW_PERSIST_PREFIX = 'APARTMENT_CALC_BUNDLE_V1:';
     const ANCHOR_DATE_ISO = '2026-12-04';
     const ANCHOR_BALANCE_EGP = 3359435;
@@ -1676,6 +1674,7 @@
 
     let appState = getDefaultState();
     let savedScenariosList = getBuiltinScenarios();
+    let defaultScenarioId = null;
     window.appState = appState;
     window.savedScenariosList = savedScenariosList;
     let activeRenamingScenarioId = null;
@@ -1759,6 +1758,7 @@
     function readPersistedBundle() {
       let stateObj = null;
       let scenariosArr = null;
+      let defScId = null;
 
       try {
         if (typeof window.name === 'string' && window.name.startsWith(WINDOW_PERSIST_PREFIX)) {
@@ -1766,6 +1766,7 @@
           if (parsed && typeof parsed === 'object') {
             if (parsed.appState && typeof parsed.appState === 'object') stateObj = parsed.appState;
             if (Array.isArray(parsed.savedScenariosList)) scenariosArr = parsed.savedScenariosList;
+            if (parsed.defaultScenarioId) defScId = parsed.defaultScenarioId;
           }
         }
       } catch (e) {}
@@ -1781,9 +1782,11 @@
           const parsedSc = JSON.parse(rawScenarios);
           if (Array.isArray(parsedSc)) scenariosArr = parsedSc;
         }
+        const rawDefSc = localStorage.getItem(DEFAULT_SCENARIO_ID_KEY);
+        if (rawDefSc) defScId = rawDefSc;
       } catch (e) {}
 
-      if (!stateObj || !scenariosArr) {
+      if (!stateObj || !scenariosArr || !defScId) {
         try {
           if (!stateObj) {
             const sState = sessionStorage.getItem(STORAGE_KEY);
@@ -1793,10 +1796,14 @@
             const sSc = sessionStorage.getItem(SCENARIOS_STORAGE_KEY);
             if (sSc) scenariosArr = JSON.parse(sSc);
           }
+          if (!defScId) {
+            const sDef = sessionStorage.getItem(DEFAULT_SCENARIO_ID_KEY);
+            if (sDef) defScId = sDef;
+          }
         } catch (e) {}
       }
 
-      return { stateObj, scenariosArr };
+      return { stateObj, scenariosArr, defScId };
     }
 
     function normalizeLoadedState(rawState) {
@@ -1815,18 +1822,29 @@
     }
 
     function loadScenarios() {
-      const { scenariosArr } = readPersistedBundle();
+      const { scenariosArr, defScId } = readPersistedBundle();
       if (Array.isArray(scenariosArr) && scenariosArr.length > 0) {
         savedScenariosList = scenariosArr;
       } else {
         savedScenariosList = getBuiltinScenarios();
       }
+      defaultScenarioId = (defScId && savedScenariosList.some(s => s.id === defScId)) ? defScId : null;
       window.savedScenariosList = savedScenariosList;
     }
 
     function loadState() {
       const { stateObj } = readPersistedBundle();
       appState = normalizeLoadedState(stateObj);
+      if (defaultScenarioId) {
+        const defSc = savedScenariosList.find(s => s.id === defaultScenarioId);
+        if (defSc && defSc.preset) {
+          if (defSc.preset.fullState) {
+            appState = normalizeLoadedState(JSON.parse(JSON.stringify(defSc.preset.fullState)));
+          } else {
+            Object.assign(appState, JSON.parse(JSON.stringify(defSc.preset)));
+          }
+        }
+      }
       window.appState = appState;
     }
 
@@ -1867,17 +1885,22 @@
       try {
         localStorage.setItem(STORAGE_KEY, serializedState);
         localStorage.setItem(SCENARIOS_STORAGE_KEY, serializedScenarios);
+        if (defaultScenarioId) localStorage.setItem(DEFAULT_SCENARIO_ID_KEY, defaultScenarioId);
+        else localStorage.removeItem(DEFAULT_SCENARIO_ID_KEY);
       } catch (e) {}
 
       try {
         sessionStorage.setItem(STORAGE_KEY, serializedState);
         sessionStorage.setItem(SCENARIOS_STORAGE_KEY, serializedScenarios);
+        if (defaultScenarioId) sessionStorage.setItem(DEFAULT_SCENARIO_ID_KEY, defaultScenarioId);
+        else sessionStorage.removeItem(DEFAULT_SCENARIO_ID_KEY);
       } catch (e) {}
 
       try {
         window.name = WINDOW_PERSIST_PREFIX + JSON.stringify({
           appState,
           savedScenariosList,
+          defaultScenarioId,
           updatedAt
         });
       } catch (e) {}
@@ -1885,6 +1908,7 @@
       saveBundleToIndexedDB({
         appState,
         savedScenariosList,
+        defaultScenarioId,
         updatedAt
       });
 
@@ -2981,6 +3005,16 @@
 
     function resetToDefaults() {
       appState = getDefaultState();
+      if (defaultScenarioId) {
+        const defSc = savedScenariosList.find(s => s.id === defaultScenarioId);
+        if (defSc && defSc.preset) {
+          if (defSc.preset.fullState) {
+            appState = normalizeLoadedState(JSON.parse(JSON.stringify(defSc.preset.fullState)));
+          } else {
+            Object.assign(appState, JSON.parse(JSON.stringify(defSc.preset)));
+          }
+        }
+      }
       syncAllUIControlsFromState();
       renderDepositsLists();
       renderSimulation();
@@ -2990,6 +3024,17 @@
     // =========================================================================
     // 7. إدارة السيناريوهات الجاهزة والمحفوظة
     // =========================================================================
+    function toggleDefaultScenario(id) {
+      if (defaultScenarioId === id) {
+        defaultScenarioId = null;
+      } else {
+        defaultScenarioId = id;
+        applyScenario(id);
+      }
+      renderScenariosBar();
+      saveState();
+    }
+
     function renderScenariosBar() {
       const container = document.getElementById('scenariosListContainer');
       const restoreBtn = document.getElementById('btnRestoreDefaultScenarios');
@@ -3001,11 +3046,28 @@
         restoreBtn.classList.toggle('hidden', !missingBuiltins);
       }
 
-      container.innerHTML = savedScenariosList.map(sc => `
-        <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50/70 hover:border-emerald-300 transition overflow-hidden">
+      container.innerHTML = savedScenariosList.map(sc => {
+        const isDefault = defaultScenarioId === sc.id;
+        const wrapperClass = isDefault
+          ? 'inline-flex items-center rounded-xl border-2 border-amber-400 bg-amber-50/90 shadow-2xs transition overflow-hidden'
+          : 'inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50/70 hover:border-emerald-300 transition overflow-hidden';
+        const starBtnClass = isDefault
+          ? 'px-2 py-1.5 text-amber-500 hover:text-amber-600 transition text-xs font-black'
+          : 'px-2 py-1.5 text-slate-300 hover:text-amber-500 transition text-xs';
+        const starTitle = isDefault
+          ? 'السيناريو الافتراضي الحالي (اضغط لإلغاء التعيين كافتراضي)'
+          : 'تعيين كسيناريو افتراضي يفتح عليه التطبيق';
+
+        return `
+        <div class="${wrapperClass}">
+          <button type="button" onclick="toggleDefaultScenario('${sc.id}')" title="${starTitle}"
+            class="${starBtnClass}">
+            ${isDefault ? '★' : '☆'}
+          </button>
           <button type="button" onclick="applyScenario('${sc.id}')"
-            class="px-3 py-1.5 text-xs font-extrabold text-slate-800 hover:text-emerald-900 text-right">
-            ${escapeHtmlAttr(sc.name)}
+            class="pl-2 pr-1 py-1.5 text-xs font-extrabold ${isDefault ? 'text-amber-950' : 'text-slate-800 hover:text-emerald-900'} text-right flex items-center gap-1.5">
+            <span>${escapeHtmlAttr(sc.name)}</span>
+            ${isDefault ? '<span class="text-[10px] font-black bg-amber-200/90 text-amber-900 px-1.5 py-0.5 rounded-md">افتراضي</span>' : ''}
           </button>
           <button type="button" onclick="startScenarioRename('${sc.id}')" title="تعديل اسم السيناريو"
             class="px-1.5 py-1.5 text-slate-400 hover:text-emerald-700 transition text-xs">
@@ -3016,7 +3078,8 @@
             ×
           </button>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function applyScenario(id) {
@@ -3094,6 +3157,7 @@
 
     function deleteScenario(id) {
       savedScenariosList = savedScenariosList.filter(s => s.id !== id);
+      if (defaultScenarioId === id) defaultScenarioId = null;
       if (activeRenamingScenarioId === id) cancelScenarioRename();
       renderScenariosBar();
       saveState();
@@ -3115,7 +3179,8 @@
         app: 'Apartment Calculator',
         exportedAt: new Date().toISOString(),
         appState,
-        savedScenariosList
+        savedScenariosList,
+        defaultScenarioId
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3137,6 +3202,9 @@
           const parsed = JSON.parse(String(e.target.result || '{}'));
           if (Array.isArray(parsed.savedScenariosList)) {
             savedScenariosList = parsed.savedScenariosList;
+          }
+          if (parsed.defaultScenarioId && savedScenariosList.some(s => s.id === parsed.defaultScenarioId)) {
+            defaultScenarioId = parsed.defaultScenarioId;
           }
           if (parsed.appState && typeof parsed.appState === 'object') {
             appState = normalizeLoadedState(parsed.appState);
@@ -4349,7 +4417,11 @@
       if (!hadSyncData) {
         const idbBundle = await loadBundleFromIndexedDB();
         if (idbBundle && (idbBundle.appState || Array.isArray(idbBundle.savedScenariosList))) {
+          if (idbBundle.defaultScenarioId) defaultScenarioId = idbBundle.defaultScenarioId;
           applyCloudData(idbBundle.appState, idbBundle.savedScenariosList);
+          if (defaultScenarioId) {
+            applyScenario(defaultScenarioId);
+          }
         }
       }
 

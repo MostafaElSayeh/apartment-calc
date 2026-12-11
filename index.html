@@ -26,7 +26,6 @@
     input, select, button {
       font-family: 'Cairo', sans-serif;
     }
-    /* إخفاء أسهم المتصفح الافتراضية لحقول الأرقام */
     input::-webkit-outer-spin-button,
     input::-webkit-inner-spin-button {
       -webkit-appearance: none;
@@ -163,7 +162,7 @@
         <a href="#sec-thndr" data-nav-target="sec-thndr"
           class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
           <i data-lucide="landmark" class="w-3 h-3 text-emerald-600"></i>
-          <span>1. ثاندر</span>
+          <span>1. ثاندر والإيداعات</span>
         </a>
         <a href="#sec-apartment" data-nav-target="sec-apartment"
           class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
@@ -174,6 +173,11 @@
           class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
           <i data-lucide="hammer" class="w-3 h-3 text-amber-600"></i>
           <span>3. التشطيب</span>
+        </a>
+        <a href="#sec-car" data-nav-target="sec-car"
+          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="car" class="w-3 h-3 text-purple-600"></i>
+          <span>4. السيارة</span>
         </a>
         <a href="#sec-chart" data-nav-target="sec-chart"
           class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-violet-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
@@ -236,7 +240,7 @@
       <!-- عمود المدخلات (5 أعمدة) -->
       <div class="lg:col-span-5 space-y-5">
 
-        <!-- بطاقة 1: محفظة ثاندر كلاودز -->
+        <!-- بطاقة 1: محفظة ثاندر كلاودز والإيداعات المقطوعة -->
         <div id="sec-thndr" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2.5">
@@ -245,16 +249,24 @@
               </div>
               <div>
                 <h2 class="text-sm font-black text-slate-900">1. محفظة ثاندر كلاودز والتدفقات</h2>
-                <p class="text-[11px] text-slate-500">رأس المال الأساسي ومعدل العائد السنوي</p>
+                <p class="text-[11px] text-slate-500">رأس المال، الإيداعات المقطوعة، ومعدل العائد السنوي</p>
               </div>
             </div>
           </div>
 
+          <!-- رأس المال + العائد السنوي مع شارة تلقائي / يدوي -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="initialCapital" class="block text-xs font-bold text-slate-700 mb-1">رأس المال في ثاندر (ج.م)</label>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label for="initialCapital" class="text-xs font-bold text-slate-700">رأس المال في ثاندر</label>
+                <button type="button" id="badgeInitialCapitalMode"
+                  class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
+                  title="اضغط للعودة للحساب التلقائي من الإيداعات">
+                  تلقائي
+                </button>
+              </div>
               <div class="relative flex items-center">
-                <input type="text" id="initialCapital" inputmode="numeric" data-money="true"
+                <input type="text" id="initialCapital" inputmode="numeric" data-money="true" data-step="50000"
                   class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none transition text-left" dir="ltr" />
                 <div class="absolute left-2 flex flex-col gap-0.5">
                   <button type="button" data-step-target="initialCapital" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▲</button>
@@ -264,7 +276,10 @@
             </div>
 
             <div>
-              <label for="annualRate" class="block text-xs font-bold text-slate-700 mb-1">العائد السنوي الصافي (%)</label>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label for="annualRate" class="text-xs font-bold text-slate-700">العائد السنوي الصافي (%)</label>
+                <span class="text-[10px] font-bold text-slate-400">سنوي</span>
+              </div>
               <div class="relative flex items-center">
                 <input type="text" id="annualRate" inputmode="decimal" data-decimal="true" data-step="0.25"
                   class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-emerald-700 outline-none transition text-left" dir="ltr" />
@@ -273,6 +288,38 @@
                   <button type="button" data-step-target="annualRate" data-step-dir="-1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▼</button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- ربح الدورة الحالية + نوع التحويل -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label for="currentCycleProfitInput" class="text-xs font-bold text-slate-700">ربح الدورة الحالية</label>
+                <button type="button" id="badgeCycle0ProfitMode"
+                  class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
+                  title="اضغط لإعادة الربح للحساب التلقائي">
+                  تلقائي
+                </button>
+              </div>
+              <div class="relative flex items-center">
+                <input type="text" id="currentCycleProfitInput" inputmode="numeric" data-money="true" data-step="1000"
+                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3 py-2 text-xs font-extrabold text-emerald-800 outline-none transition text-left" dir="ltr" />
+                <div class="absolute left-2 flex flex-col gap-0.5">
+                  <button type="button" data-step-target="currentCycleProfitInput" data-step-dir="1" class="w-6 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                  <button type="button" data-step-target="currentCycleProfitInput" data-step-dir="-1" class="w-6 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="transferType" class="block text-xs font-bold text-slate-700 mb-1">آلية سحب الأرباح / السيولة</label>
+              <select id="transferType"
+                class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 px-3 py-2 text-xs font-bold text-slate-800 outline-none">
+                <option value="reinvest">إعادة استثمار تلقائي في ثاندر</option>
+                <option value="bank">تحويل بنكي دوري (يوم العائد)</option>
+                <option value="instant">سحب فوري عند الاستحقاق</option>
+              </select>
             </div>
           </div>
 
@@ -297,9 +344,31 @@
 
             <div>
               <label for="payoutDay" class="block text-xs font-bold text-slate-700 mb-1">يوم نزول العائد</label>
-              <input type="text" id="payoutDay" inputmode="numeric" data-int="true" data-min="1" data-max="28"
-                class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+              <div class="relative flex items-center">
+                <input type="text" id="payoutDay" inputmode="numeric" data-int="true" data-min="1" data-max="28" data-step="1"
+                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                <div class="absolute left-1.5 flex flex-col gap-0.5">
+                  <button type="button" data-step-target="payoutDay" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                  <button type="button" data-step-target="payoutDay" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                </div>
+              </div>
             </div>
+          </div>
+
+          <!-- قسم الإيداعات المقطوعة (Lump-sum Deposits) -->
+          <div class="bg-emerald-50/50 rounded-xl p-3 border border-emerald-200/70 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-extrabold text-emerald-950">إيداعات مقطوعة إضافية (Lump-Sum)</h3>
+                <p class="text-[10px] text-emerald-800/80">تُضاف لرصيد ثاندر في تاريخها (أو تُجمع لرأس المال التلقائي إذا كانت في البداية)</p>
+              </div>
+              <button type="button" id="btnAddLumpDeposit"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition cursor-pointer shrink-0">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>إضافة إيداع</span>
+              </button>
+            </div>
+            <div id="lumpDepositsList" class="space-y-2"></div>
           </div>
 
           <!-- المدخرات الدورية والإيجار -->
@@ -307,13 +376,25 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="monthlySavings" class="block text-xs font-bold text-slate-700 mb-1">ادخار شهري إضافي (ج.م)</label>
-                <input type="text" id="monthlySavings" inputmode="numeric" data-money="true"
-                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                <div class="relative flex items-center">
+                  <input type="text" id="monthlySavings" inputmode="numeric" data-money="true" data-step="1000"
+                    class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="absolute left-1.5 flex flex-col gap-0.5">
+                    <button type="button" data-step-target="monthlySavings" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                    <button type="button" data-step-target="monthlySavings" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                  </div>
+                </div>
               </div>
               <div>
                 <label for="annualBonus" class="block text-xs font-bold text-slate-700 mb-1">حافز / ادخار سنوي (ج.م)</label>
-                <input type="text" id="annualBonus" inputmode="numeric" data-money="true"
-                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                <div class="relative flex items-center">
+                  <input type="text" id="annualBonus" inputmode="numeric" data-money="true" data-step="10000"
+                    class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="absolute left-1.5 flex flex-col gap-0.5">
+                    <button type="button" data-step-target="annualBonus" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                    <button type="button" data-step-target="annualBonus" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -328,8 +409,14 @@
               <div id="rentalFieldsWrapper" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
                   <label for="rentalMonthlyAmount" class="block text-[11px] font-bold text-slate-600 mb-1">الإيجار الشهري</label>
-                  <input type="text" id="rentalMonthlyAmount" inputmode="numeric" data-money="true"
-                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="relative flex items-center">
+                    <input type="text" id="rentalMonthlyAmount" inputmode="numeric" data-money="true" data-step="1000"
+                      class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    <div class="absolute left-1 flex flex-col gap-0.5">
+                      <button type="button" data-step-target="rentalMonthlyAmount" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
+                      <button type="button" data-step-target="rentalMonthlyAmount" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label for="rentalStartDate" class="block text-[11px] font-bold text-slate-600 mb-1">بداية الإيجار</label>
@@ -338,8 +425,14 @@
                 </div>
                 <div>
                   <label for="rentalAnnualIncreasePercent" class="block text-[11px] font-bold text-slate-600 mb-1">زيادة سنوية (%)</label>
-                  <input type="text" id="rentalAnnualIncreasePercent" inputmode="decimal" data-decimal="true" data-step="1"
-                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="relative flex items-center">
+                    <input type="text" id="rentalAnnualIncreasePercent" inputmode="decimal" data-decimal="true" data-step="1"
+                      class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    <div class="absolute left-1 flex flex-col gap-0.5">
+                      <button type="button" data-step-target="rentalAnnualIncreasePercent" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
+                      <button type="button" data-step-target="rentalAnnualIncreasePercent" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -388,9 +481,12 @@
             <div id="installmentFieldsWrapper" class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <div class="sm:col-span-5">
-                  <label for="downPayment" class="block text-xs font-bold text-slate-700 mb-1">المقدم والأوفر (الكاش الفوري)</label>
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <label for="downPayment" class="text-xs font-bold text-slate-700">المقدم والأوفر</label>
+                    <span class="text-[10px] font-bold text-slate-400">كاش فوري</span>
+                  </div>
                   <div class="relative flex items-center">
-                    <input type="text" id="downPayment" inputmode="numeric" data-money="true"
+                    <input type="text" id="downPayment" inputmode="numeric" data-money="true" data-step="25000"
                       class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none transition text-left" dir="ltr" />
                     <div class="absolute left-2 flex flex-col gap-0.5">
                       <button type="button" data-step-target="downPayment" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▲</button>
@@ -400,7 +496,10 @@
                 </div>
 
                 <div class="sm:col-span-3">
-                  <label for="downPaymentPercent" class="block text-xs font-bold text-slate-700 mb-1">نسبة المقدم (%)</label>
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <label for="downPaymentPercent" class="text-xs font-bold text-slate-700">نسبة المقدم</label>
+                    <span class="text-[10px] font-bold text-emerald-700">%</span>
+                  </div>
                   <div class="relative flex items-center">
                     <input type="text" id="downPaymentPercent" inputmode="decimal" data-decimal="true" data-step="1"
                       class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2.5 text-sm font-extrabold text-emerald-900 outline-none transition text-left" dir="ltr" />
@@ -412,9 +511,11 @@
                 </div>
 
                 <div class="sm:col-span-4">
-                  <label for="deliveryMaintenance" class="block text-xs font-bold text-slate-700 mb-1">دفعة استلام وصيانة</label>
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <label for="deliveryMaintenance" class="text-xs font-bold text-slate-700">استلام وصيانة</label>
+                  </div>
                   <div class="relative flex items-center">
-                    <input type="text" id="deliveryMaintenance" inputmode="numeric" data-money="true"
+                    <input type="text" id="deliveryMaintenance" inputmode="numeric" data-money="true" data-step="10000"
                       class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none transition text-left" dir="ltr" />
                     <div class="absolute left-2 flex flex-col gap-0.5">
                       <button type="button" data-step-target="deliveryMaintenance" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▲</button>
@@ -445,13 +546,44 @@
                   <span id="aptTotalInstSummaryBadge" class="text-[11px] font-extrabold text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">إجمالي الأقساط: 0 ج.م</span>
                 </div>
 
+                <!-- إجمالي الأقساط المتبقية + قيمة القسط الواحد (مع شارة تلقائي / يدوي) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label for="instAmount" class="block text-[11px] font-bold text-slate-700 mb-1">قيمة القسط الواحد (ج.م)</label>
-                    <input type="text" id="instAmount" inputmode="numeric" data-money="true"
-                      class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                      <label for="totalRemainingInst" class="text-[11px] font-bold text-slate-700">إجمالي الأقساط المتبقية</label>
+                      <span id="badgeTotalRemainingInstMode" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">تلقائي</span>
+                    </div>
+                    <div class="relative flex items-center">
+                      <input type="text" id="totalRemainingInst" inputmode="numeric" data-money="true" data-step="25000"
+                        class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      <div class="absolute left-1.5 flex flex-col gap-0.5">
+                        <button type="button" data-step-target="totalRemainingInst" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                        <button type="button" data-step-target="totalRemainingInst" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                      </div>
+                    </div>
                   </div>
 
+                  <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                      <label for="instAmount" class="text-[11px] font-bold text-slate-700">قيمة القسط الواحد (ج.م)</label>
+                      <button type="button" id="badgeInstAmountMode"
+                        class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer"
+                        title="اضغط للتبديل بين التلقائي واليدوي">
+                        إدخال يدوي
+                      </button>
+                    </div>
+                    <div class="relative flex items-center">
+                      <input type="text" id="instAmount" inputmode="numeric" data-money="true" data-step="5000"
+                        class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      <div class="absolute left-1.5 flex flex-col gap-0.5">
+                        <button type="button" data-step-target="instAmount" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                        <button type="button" data-step-target="instAmount" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label for="instFrequency" class="block text-[11px] font-bold text-slate-700 mb-1">دورية السداد</label>
                     <select id="instFrequency"
@@ -463,20 +595,6 @@
                       <option value="12">سنوي (كل 12 شهر)</option>
                     </select>
                   </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label for="instCount" class="block text-[11px] font-bold text-slate-700 mb-1">عدد الأقساط</label>
-                    <input type="text" id="instCount" inputmode="numeric" data-int="true" data-min="0" data-max="360"
-                      class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
-                  </div>
-
-                  <div>
-                    <label for="instYears" class="block text-[11px] font-bold text-slate-700 mb-1">مدة التقسيط (سنوات)</label>
-                    <input type="text" id="instYears" inputmode="decimal" data-decimal="true" data-step="0.5"
-                      class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
-                  </div>
 
                   <div>
                     <label for="instStartDate" class="block text-[11px] font-bold text-slate-700 mb-1">تاريخ أول قسط</label>
@@ -485,17 +603,55 @@
                   </div>
                 </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="instCount" class="block text-[11px] font-bold text-slate-700 mb-1">عدد الأقساط</label>
+                    <div class="relative flex items-center">
+                      <input type="text" id="instCount" inputmode="numeric" data-int="true" data-min="0" data-max="360" data-step="1"
+                        class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      <div class="absolute left-1.5 flex flex-col gap-0.5">
+                        <button type="button" data-step-target="instCount" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                        <button type="button" data-step-target="instCount" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="instYears" class="block text-[11px] font-bold text-slate-700 mb-1">مدة التقسيط (سنوات)</label>
+                    <div class="relative flex items-center">
+                      <input type="text" id="instYears" inputmode="decimal" data-decimal="true" data-step="0.5"
+                        class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      <div class="absolute left-1.5 flex flex-col gap-0.5">
+                        <button type="button" data-step-target="instYears" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                        <button type="button" data-step-target="instYears" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <!-- دفعات سنوية إضافية -->
                 <div class="pt-2 border-t border-slate-200/70 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
                     <label for="annualBulletAmount" class="block text-[11px] font-bold text-slate-600 mb-1">قيمة الدفعة السنوية</label>
-                    <input type="text" id="annualBulletAmount" inputmode="numeric" data-money="true"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    <div class="relative flex items-center">
+                      <input type="text" id="annualBulletAmount" inputmode="numeric" data-money="true" data-step="10000"
+                        class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      <div class="absolute left-1 flex flex-col gap-0.5">
+                        <button type="button" data-step-target="annualBulletAmount" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
+                        <button type="button" data-step-target="annualBulletAmount" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+                      </div>
+                    </div>
                   </div>
                   <div>
-                    <label for="annualBulletCount" class="block text-[11px] font-bold text-slate-600 mb-1">عدد الدفعات السنوية</label>
-                    <input type="text" id="annualBulletCount" inputmode="numeric" data-int="true" data-min="0" data-max="20"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    <label for="annualBulletCount" class="block text-[11px] font-bold text-slate-600 mb-1">عدد السنوية</label>
+                    <div class="relative flex items-center">
+                      <input type="text" id="annualBulletCount" inputmode="numeric" data-int="true" data-min="0" data-max="20" data-step="1"
+                        class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      <div class="absolute left-1 flex flex-col gap-0.5">
+                        <button type="button" data-step-target="annualBulletCount" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
+                        <button type="button" data-step-target="annualBulletCount" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <label for="annualBulletStartDate" class="block text-[11px] font-bold text-slate-600 mb-1">أول دفعة سنوية</label>
@@ -511,13 +667,25 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label for="cashTotalPrice" class="block text-xs font-bold text-slate-700 mb-1">إجمالي سعر الشقة كاش (ج.م)</label>
-                  <input type="text" id="cashTotalPrice" inputmode="numeric" data-money="true"
-                    class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 px-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="relative flex items-center">
+                    <input type="text" id="cashTotalPrice" inputmode="numeric" data-money="true" data-step="50000"
+                      class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 pl-11 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    <div class="absolute left-1.5 flex flex-col gap-0.5">
+                      <button type="button" data-step-target="cashTotalPrice" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                      <button type="button" data-step-target="cashTotalPrice" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label for="cashMaintenanceFees" class="block text-xs font-bold text-slate-700 mb-1">مصاريف الصيانة والاستلام</label>
-                  <input type="text" id="cashMaintenanceFees" inputmode="numeric" data-money="true"
-                    class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 px-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="relative flex items-center">
+                    <input type="text" id="cashMaintenanceFees" inputmode="numeric" data-money="true" data-step="10000"
+                      class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 pl-11 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    <div class="absolute left-1.5 flex flex-col gap-0.5">
+                      <button type="button" data-step-target="cashMaintenanceFees" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
+                      <button type="button" data-step-target="cashMaintenanceFees" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div>
@@ -551,6 +719,114 @@
 
           <div id="customExpensesList" class="space-y-2.5"></div>
         </div>
+
+        <!-- بطاقة 4: خطة تمويل السيارة (اختياري) -->
+        <div id="sec-car" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+                <i data-lucide="car" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-black text-slate-900">4. تمويل شراء سيارة (اختياري)</h2>
+                <p class="text-[11px] text-slate-500">اختبر تأثير مقدم وأقساط سيارة بجانب التزامات الشقة</p>
+              </div>
+            </div>
+
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="carEnabled" class="w-4 h-4 rounded text-purple-600 focus:ring-purple-500" />
+              <span>تفعيل</span>
+            </label>
+          </div>
+
+          <div id="carSectionBody" class="hidden space-y-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="carPrice" class="block text-[11px] font-bold text-slate-700 mb-1">سعر السيارة (ج.م)</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="carPrice" inputmode="numeric" data-money="true" data-step="25000"
+                    class="w-full rounded-xl border border-slate-300 bg-white pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="absolute left-1.5 flex flex-col gap-0.5">
+                    <button type="button" data-step-target="carPrice" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[9px] leading-none">▲</button>
+                    <button type="button" data-step-target="carPrice" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[9px] leading-none">▼</button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label for="carAdminFees" class="block text-[11px] font-bold text-slate-700 mb-1">مصاريف إدارية وتأمين</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="carAdminFees" inputmode="numeric" data-money="true" data-step="5000"
+                    class="w-full rounded-xl border border-slate-300 bg-white pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="absolute left-1.5 flex flex-col gap-0.5">
+                    <button type="button" data-step-target="carAdminFees" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[9px] leading-none">▲</button>
+                    <button type="button" data-step-target="carAdminFees" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[9px] leading-none">▼</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="carDownPaymentPercent" class="block text-[11px] font-bold text-slate-700 mb-1">نسبة المقدم (%)</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="carDownPaymentPercent" inputmode="decimal" data-decimal="true" data-step="5"
+                    class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-purple-800 outline-none text-left" dir="ltr" />
+                  <div class="absolute left-1 flex flex-col gap-0.5">
+                    <button type="button" data-step-target="carDownPaymentPercent" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▲</button>
+                    <button type="button" data-step-target="carDownPaymentPercent" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▼</button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <label for="carDownPaymentAmount" class="text-[11px] font-bold text-slate-700">قيمة المقدم</label>
+                  <span class="text-[9px] font-bold text-purple-700">مترابط</span>
+                </div>
+                <input type="text" id="carDownPaymentAmount" inputmode="numeric" data-money="true" data-step="10000"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+              </div>
+              <div>
+                <label for="carFlatInterestRate" class="block text-[11px] font-bold text-slate-700 mb-1">الفائدة السنوية (%)</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="carFlatInterestRate" inputmode="decimal" data-decimal="true" data-step="0.5"
+                    class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="absolute left-1 flex flex-col gap-0.5">
+                    <button type="button" data-step-target="carFlatInterestRate" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▲</button>
+                    <button type="button" data-step-target="carFlatInterestRate" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▼</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <label for="carInstallmentAmount" class="text-[11px] font-bold text-slate-700">القسط الشهري</label>
+                  <span class="text-[9px] font-bold text-purple-700">تلقائي</span>
+                </div>
+                <input type="text" id="carInstallmentAmount" inputmode="numeric" data-money="true" data-step="1000"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+              </div>
+              <div>
+                <label for="carYears" class="block text-[11px] font-bold text-slate-700 mb-1">المدة (سنوات)</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="carYears" inputmode="decimal" data-decimal="true" data-step="1"
+                    class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  <div class="absolute left-1 flex flex-col gap-0.5">
+                    <button type="button" data-step-target="carYears" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▲</button>
+                    <button type="button" data-step-target="carYears" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▼</button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label for="carStartDate" class="block text-[11px] font-bold text-slate-700 mb-1">تاريخ الشراء</label>
+                <input type="date" id="carStartDate"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold text-slate-800 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- عمود الرسم البياني والجدول التفصيلي (7 أعمدة) -->
@@ -582,7 +858,7 @@
             <div class="flex items-center gap-2">
               <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl cursor-pointer">
                 <input type="checkbox" id="filterEventsOnly" class="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500" />
-                <span>إظهار شهور الدفعات فقط</span>
+                <span>إظهار شهور الحركات فقط</span>
               </label>
             </div>
           </div>
@@ -594,7 +870,7 @@
                   <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">الشهر</th>
                   <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">الرصيد الافتتاحي</th>
                   <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-emerald-700">عائد ثاندر</th>
-                  <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-sky-700">إيجار / ادخار</th>
+                  <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-sky-700">إيداع / إيجار</th>
                   <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-rose-700">التزامات خارجة</th>
                   <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">الرصيد الختامي</th>
                   <th class="py-2.5 px-3 font-extrabold">البيان / التفاصيل</th>
@@ -702,7 +978,7 @@
     }
 
     function getMonthKey(isoStr) {
-      return (isoStr || '2027-01-01').slice(0, 7); // YYYY-MM
+      return (isoStr || '2027-01-01').slice(0, 7);
     }
 
     function formatMonthArabic(ymKey) {
@@ -736,17 +1012,28 @@
     function createDefaultState() {
       return {
         initialCapital: 3360000,
+        initialCapitalAuto: false,
         annualRate: 20,
+        manualCycle0Profit: null,
+        transferType: 'reinvest',
         startDate: '2027-01-01',
         horizonYears: 4.5,
         payoutDay: 1,
+
+        // الإيداعات المقطوعة (Lump-sum deposits)
+        lumpDeposits: [],
+
+        // المدخرات الدورية
         monthlySavings: 0,
         annualBonus: 0,
+
+        // الإيجار
         rentalEnabled: true,
         rentalMonthlyAmount: 17000,
         rentalStartDate: '2027-07-01',
         rentalAnnualIncreasePercent: 10,
 
+        // الشقة
         aptEnabled: true,
         paymentMode: 'installment',
         downPayment: 1590000,
@@ -754,7 +1041,9 @@
         deliveryMaintenance: 0,
         downPaymentDate: '2027-01-01',
         deliveryDate: '2027-07-01',
+        totalRemainingInst: 1590000,
         instAmount: 99375,
+        installmentAmountLocked: true,
         instFrequency: 3,
         instCount: 16,
         instYears: 4,
@@ -767,10 +1056,23 @@
         cashMaintenanceFees: 150000,
         cashPaymentDate: '2027-01-01',
 
+        // مصاريف التشطيب والدفعات المخصصة
         customExpenses: [
           { id: 'exp_1', label: 'ألوميتال + عدادات + تأسيس', amount: 380000, date: '2027-02-01' },
           { id: 'exp_2', label: 'استكمال التشطيب النهائي', amount: 650000, date: '2027-05-01' }
         ],
+
+        // تمويل السيارة (اختياري)
+        carEnabled: false,
+        carPrice: 900000,
+        carAdminFees: 25000,
+        carDownPaymentPercent: 30,
+        carDownPaymentAmount: 270000,
+        carFlatInterestRate: 14,
+        carInstallmentAmount: 18550,
+        carYears: 4,
+        carStartDate: '2027-03-01',
+
         filterEventsOnly: false
       };
     }
@@ -786,7 +1088,9 @@
         downPayment: 875000,
         downPaymentPercent: 34.43,
         deliveryMaintenance: 0,
+        totalRemainingInst: 1740004,
         instAmount: 124286,
+        installmentAmountLocked: true,
         instFrequency: 2,
         instCount: 14,
         instYears: 2.33,
@@ -851,14 +1155,12 @@
           workspaceRef,
           (snap) => {
             if (!snap.exists()) {
-              // أول مرة للمستخدم على السحابة: رفع الحالة الافتراضية فوراً
               persistToCloudNow();
               return;
             }
             const data = snap.data();
             if (!data) return;
 
-            // تجاهل التحديث إذا كان ناتجاً عن نفس التعديل المحلي الجاري
             if (data.clientRev && data.clientRev < localRevisionCounter) {
               return;
             }
@@ -927,8 +1229,41 @@
     }
 
     // =========================================================================
-    // 3. حساب بيانات الشقة وترابط النسبة المئوية للمقدم
+    // 3. الترابط التلقائي للحقول (رأس المال، الأقساط، المقدم، السيارة)
     // =========================================================================
+    function syncAutoDerivedFields() {
+      // 1) رأس المال التلقائي من الإيداعات المقطوعة
+      if (appState.initialCapitalAuto) {
+        const sumLumps = (appState.lumpDeposits || []).reduce((acc, d) => acc + Math.max(0, Math.round(d.amount || 0)), 0);
+        appState.initialCapital = sumLumps;
+      }
+
+      // 2) ترابط الأقساط (عدد الأقساط × قيمة القسط = إجمالي الأقساط المتبقية)
+      const count = Math.max(0, Math.round(appState.instCount || 0));
+      if (appState.installmentAmountLocked) {
+        const amt = Math.max(0, Math.round(appState.instAmount || 0));
+        appState.totalRemainingInst = amt * count;
+      } else {
+        const rem = Math.max(0, Math.round(appState.totalRemainingInst || 0));
+        appState.instAmount = count > 0 ? Math.round(rem / count) : 0;
+      }
+
+      // 3) ترابط تمويل السيارة
+      if (appState.carEnabled) {
+        const cPrice = Math.max(0, Math.round(appState.carPrice || 0));
+        const cPct = Math.min(100, Math.max(0, Number(appState.carDownPaymentPercent || 0)));
+        const cDp = Math.round(cPrice * (cPct / 100));
+        appState.carDownPaymentAmount = cDp;
+
+        const loanPrincipal = Math.max(0, cPrice - cDp);
+        const cYears = Math.max(0.5, Number(appState.carYears || 1));
+        const cRate = Math.max(0, Number(appState.carFlatInterestRate || 0)) / 100;
+        const totalLoanWithInterest = loanPrincipal * (1 + cRate * cYears);
+        const months = Math.max(1, Math.round(cYears * 12));
+        appState.carInstallmentAmount = Math.round(totalLoanWithInterest / months);
+      }
+    }
+
     function getEffectiveApartmentInstallments(state) {
       if (!state.aptEnabled) {
         return { totalInst: 0, totalBullets: 0, totalDelivery: 0, totalCash: 0 };
@@ -987,17 +1322,37 @@
     // 4. محرك المحاكاة الشهرية للتدفقات النقدية
     // =========================================================================
     function computeSimulationData(state) {
+      syncAutoDerivedFields();
       const totalMonths = Math.max(3, Math.round((state.horizonYears || 4) * 12));
       const startYm = getMonthKey(state.startDate || '2027-01-01');
       const monthlyRate = Math.max(0, Number(state.annualRate || 0)) / 100 / 12;
 
-      // تجميع الالتزامات حسب الشهر (YYYY-MM)
       const outflowsByMonth = {};
       const addOutflow = (ym, amount, label) => {
         if (!ym || amount <= 0) return;
         if (!outflowsByMonth[ym]) outflowsByMonth[ym] = [];
         outflowsByMonth[ym].push({ amount: Math.round(amount), label });
       };
+
+      const inflowsByMonth = {};
+      const addInflow = (ym, amount, label) => {
+        if (!ym || amount <= 0) return;
+        if (!inflowsByMonth[ym]) inflowsByMonth[ym] = [];
+        inflowsByMonth[ym].push({ amount: Math.round(amount), label });
+      };
+
+      // الإيداعات المقطوعة (إذا لم تكن محجوزة كرأس مال تلقائي في الشهر الأول)
+      if (Array.isArray(state.lumpDeposits)) {
+        state.lumpDeposits.forEach(dep => {
+          if (dep && dep.amount > 0 && dep.date) {
+            const depYm = getMonthKey(dep.date);
+            // إذا كان رأس المال التلقائي مفعلاً، فجميع الإيداعات مجموعة في initialCapital، وإلا تُضاف حسب تاريخها
+            if (!state.initialCapitalAuto) {
+              addInflow(depYm, dep.amount, dep.label || 'إيداع مقطوع');
+            }
+          }
+        });
+      }
 
       const aptInfo = getEffectiveApartmentInstallments(state);
 
@@ -1042,12 +1397,25 @@
         });
       }
 
+      // تمويل السيارة (إن كان مفعلاً)
+      if (state.carEnabled) {
+        const carStart = state.carStartDate || state.startDate;
+        const carYm = getMonthKey(carStart);
+        addOutflow(carYm, (state.carDownPaymentAmount || 0) + (state.carAdminFees || 0), 'مقدم ومصاريف السيارة');
+        const cMonths = Math.max(1, Math.round((state.carYears || 4) * 12));
+        for (let i = 0; i < cMonths; i++) {
+          const mDate = addMonthsToISO(carStart, i + 1);
+          addOutflow(getMonthKey(mDate), state.carInstallmentAmount || 0, `قسط سيارة (${i + 1}/${cMonths})`);
+        }
+      }
+
       let balance = Math.max(0, Math.round(state.initialCapital || 0));
       let totalThndrProfit = 0;
       let totalRentalAndSavings = 0;
       let totalOutflows = 0;
       let minBalance = balance;
       let minBalanceMonth = startYm;
+      let computedCycle0Profit = 0;
 
       const rentalStartYm = getMonthKey(state.rentalStartDate || '2027-07-01');
       const [rStartY, rStartM] = rentalStartYm.split('-').map(Number);
@@ -1063,11 +1431,17 @@
         const monthEvents = outflowsByMonth[ym] || [];
         const monthOutflowSum = monthEvents.reduce((acc, item) => acc + item.amount, 0);
 
-        // خصم الالتزامات في بداية/أثناء الشهر ثم احتساب العائد على الرصيد العامل
-        const workingCapital = Math.max(0, openingBalance - monthOutflowSum);
-        const thndrProfit = Math.round(workingCapital * monthlyRate);
+        const monthLumpEvents = inflowsByMonth[ym] || [];
+        const monthLumpSum = monthLumpEvents.reduce((acc, item) => acc + item.amount, 0);
 
-        // الإيجار الشهري (مع الزيادة السنوية إن وجدت)
+        const workingCapital = Math.max(0, openingBalance + monthLumpSum - monthOutflowSum);
+        const autoProfit = Math.round(workingCapital * monthlyRate);
+        if (mIdx === 0) computedCycle0Profit = autoProfit;
+
+        const thndrProfit = (mIdx === 0 && state.manualCycle0Profit !== null && state.manualCycle0Profit !== undefined)
+          ? Math.max(0, Math.round(state.manualCycle0Profit))
+          : autoProfit;
+
         let rentalIncome = 0;
         if (state.rentalEnabled && state.rentalMonthlyAmount > 0) {
           const monthsSinceRentalStart = (curY - rStartY) * 12 + (curM - rStartM);
@@ -1080,12 +1454,12 @@
 
         const savingsIncome = Math.max(0, Math.round(state.monthlySavings || 0));
         const bonusIncome = (mIdx > 0 && mIdx % 12 === 0) ? Math.max(0, Math.round(state.annualBonus || 0)) : 0;
-        const totalInflowExtra = rentalIncome + savingsIncome + bonusIncome;
+        const totalInflowExtra = monthLumpSum + rentalIncome + savingsIncome + bonusIncome;
 
         balance = openingBalance - monthOutflowSum + thndrProfit + totalInflowExtra;
 
         totalThndrProfit += thndrProfit;
-        totalRentalAndSavings += totalInflowExtra;
+        totalRentalAndSavings += (rentalIncome + savingsIncome + bonusIncome);
         totalOutflows += monthOutflowSum;
 
         if (balance < minBalance) {
@@ -1094,6 +1468,7 @@
         }
 
         const notes = [];
+        monthLumpEvents.forEach(ev => notes.push(`${ev.label}: +${ev.amount.toLocaleString('en-US')}`));
         monthEvents.forEach(ev => notes.push(`${ev.label}: -${ev.amount.toLocaleString('en-US')}`));
         if (rentalIncome > 0) notes.push(`إيجار: +${rentalIncome.toLocaleString('en-US')}`);
         if (bonusIncome > 0) notes.push(`حافز سنوي: +${bonusIncome.toLocaleString('en-US')}`);
@@ -1107,7 +1482,7 @@
           extraInflow: totalInflowExtra,
           outflow: monthOutflowSum,
           closingBalance: balance,
-          hasEvents: monthOutflowSum > 0 || bonusIncome > 0,
+          hasEvents: monthOutflowSum > 0 || monthLumpSum > 0 || bonusIncome > 0,
           notesText: notes.join(' | ') || 'نمو عائد شهري'
         });
       }
@@ -1115,6 +1490,7 @@
       return {
         rows,
         aptInfo,
+        computedCycle0Profit,
         finalBalance: balance,
         minBalance,
         minBalanceMonth,
@@ -1125,11 +1501,83 @@
     }
 
     // =========================================================================
-    // 5. تحديث الواجهة والبطاقات والجدول والرسم البياني
+    // 5. تحديث الواجهة والشارات (تلقائي/يدوي) والبطاقات والجدول والرسم البياني
     // =========================================================================
     function renderSimulation() {
       const sim = computeSimulationData(appState);
       lastSimResult = sim;
+
+      // مزامنة عرض الحقول التلقائية
+      const capEl = document.getElementById('initialCapital');
+      if (capEl && appState.initialCapitalAuto && document.activeElement !== capEl) {
+        capEl.value = Math.round(appState.initialCapital || 0).toLocaleString('en-US');
+      }
+
+      const cycle0El = document.getElementById('currentCycleProfitInput');
+      if (cycle0El && document.activeElement !== cycle0El) {
+        const dispCycle0 = appState.manualCycle0Profit !== null ? appState.manualCycle0Profit : sim.computedCycle0Profit;
+        cycle0El.value = Math.round(dispCycle0 || 0).toLocaleString('en-US');
+      }
+
+      const remInstEl = document.getElementById('totalRemainingInst');
+      if (remInstEl && document.activeElement !== remInstEl) {
+        remInstEl.value = Math.round(appState.totalRemainingInst || 0).toLocaleString('en-US');
+      }
+
+      const instAmtEl = document.getElementById('instAmount');
+      if (instAmtEl && document.activeElement !== instAmtEl) {
+        instAmtEl.value = Math.round(appState.instAmount || 0).toLocaleString('en-US');
+      }
+
+      if (appState.carEnabled) {
+        const carDpEl = document.getElementById('carDownPaymentAmount');
+        if (carDpEl && document.activeElement !== carDpEl) {
+          carDpEl.value = Math.round(appState.carDownPaymentAmount || 0).toLocaleString('en-US');
+        }
+        const carInstEl = document.getElementById('carInstallmentAmount');
+        if (carInstEl && document.activeElement !== carInstEl) {
+          carInstEl.value = Math.round(appState.carInstallmentAmount || 0).toLocaleString('en-US');
+        }
+      }
+
+      // تحديث شارات "تلقائي" / "إدخال يدوي"
+      const badgeCap = document.getElementById('badgeInitialCapitalMode');
+      if (badgeCap) {
+        if (appState.initialCapitalAuto) {
+          badgeCap.textContent = 'تلقائي (من الإيداعات)';
+          badgeCap.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-pointer';
+        } else {
+          badgeCap.textContent = 'إدخال يدوي ↺';
+          badgeCap.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 hover:bg-amber-200 transition cursor-pointer';
+        }
+      }
+
+      const badgeCycle0 = document.getElementById('badgeCycle0ProfitMode');
+      if (badgeCycle0) {
+        if (appState.manualCycle0Profit === null) {
+          badgeCycle0.textContent = 'تلقائي';
+          badgeCycle0.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-pointer';
+        } else {
+          badgeCycle0.textContent = 'إدخال يدوي ↺';
+          badgeCycle0.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 hover:bg-amber-200 transition cursor-pointer';
+        }
+      }
+
+      const badgeRem = document.getElementById('badgeTotalRemainingInstMode');
+      const badgeInstAmt = document.getElementById('badgeInstAmountMode');
+      if (badgeRem && badgeInstAmt) {
+        if (appState.installmentAmountLocked) {
+          badgeInstAmt.textContent = 'إدخال يدوي';
+          badgeInstAmt.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer';
+          badgeRem.textContent = 'تلقائي';
+          badgeRem.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800';
+        } else {
+          badgeInstAmt.textContent = 'تلقائي';
+          badgeInstAmt.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 hover:bg-sky-200 transition cursor-pointer';
+          badgeRem.textContent = 'إدخال يدوي';
+          badgeRem.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+        }
+      }
 
       // مزامنة نسبة المقدم وتلميح إجمالي الشقة
       syncAptPercentFromDownPayment();
@@ -1305,7 +1753,7 @@
     }
 
     // =========================================================================
-    // 6. إدارة السيناريوهات والمصاريف المخصصة
+    // 6. إدارة السيناريوهات، الإيداعات المقطوعة، والمصاريف المخصصة
     // =========================================================================
     function renderSavedScenariosUI() {
       const container = document.getElementById('savedScenariosContainer');
@@ -1363,6 +1811,40 @@
       }).join('');
     }
 
+    function renderLumpDepositsUI() {
+      const list = document.getElementById('lumpDepositsList');
+      if (!list) return;
+
+      if (!Array.isArray(appState.lumpDeposits) || appState.lumpDeposits.length === 0) {
+        list.innerHTML = `<p class="text-[11px] text-emerald-800/70 font-semibold text-center py-2 bg-white/70 rounded-lg border border-dashed border-emerald-200">لا توجد إيداعات مقطوعة مضافة — اضغط «إضافة إيداع» لإدراج دفعة أو شهادة</p>`;
+        return;
+      }
+
+      list.innerHTML = appState.lumpDeposits.map((item, idx) => `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-emerald-200/80">
+          <div class="sm:col-span-5">
+            <input type="text" value="${(item.label || '').replace(/"/g, '&quot;')}" data-lump-field="label" data-idx="${idx}" placeholder="بيان الإيداع..."
+              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500" />
+          </div>
+          <div class="sm:col-span-4 relative flex items-center">
+            <input type="text" inputmode="numeric" value="${Math.round(item.amount || 0).toLocaleString('en-US')}" data-lump-field="amount" data-idx="${idx}"
+              class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-2 py-1.5 text-xs font-extrabold text-emerald-900 outline-none focus:border-emerald-500 text-left" dir="ltr" />
+            <div class="absolute left-1 flex flex-col gap-0.5">
+              <button type="button" data-lump-step="${idx}" data-dir="1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
+              <button type="button" data-lump-step="${idx}" data-dir="-1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+            </div>
+          </div>
+          <div class="sm:col-span-3 flex items-center gap-1">
+            <input type="date" value="${item.date || '2027-01-01'}" data-lump-field="date" data-idx="${idx}"
+              class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-[11px] font-bold text-slate-800 outline-none focus:border-emerald-500" />
+            <button type="button" data-remove-lump="${idx}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition cursor-pointer shrink-0" title="حذف الإيداع">
+              ×
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function renderCustomExpensesUI() {
       const list = document.getElementById('customExpensesList');
       if (!list) return;
@@ -1378,9 +1860,13 @@
             <input type="text" value="${(item.label || '').replace(/"/g, '&quot;')}" data-dyn-field="label" data-idx="${idx}" placeholder="وصف البند..."
               class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500" />
           </div>
-          <div class="sm:col-span-4">
+          <div class="sm:col-span-4 relative flex items-center">
             <input type="text" inputmode="numeric" value="${Math.round(item.amount || 0).toLocaleString('en-US')}" data-dyn-field="amount" data-idx="${idx}"
-              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none focus:border-emerald-500 text-left" dir="ltr" />
+              class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none focus:border-emerald-500 text-left" dir="ltr" />
+            <div class="absolute left-1 flex flex-col gap-0.5">
+              <button type="button" data-exp-step="${idx}" data-dir="1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-amber-100 text-slate-600 text-[8px] leading-none">▲</button>
+              <button type="button" data-exp-step="${idx}" data-dir="-1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-amber-100 text-slate-600 text-[8px] leading-none">▼</button>
+            </div>
           </div>
           <div class="sm:col-span-3 flex items-center gap-1.5">
             <input type="date" value="${item.date || '2027-01-01'}" data-dyn-field="date" data-idx="${idx}"
@@ -1420,6 +1906,7 @@
     }
 
     function syncAllUIControlsFromState() {
+      syncAutoDerivedFields();
       const setVal = (id, v) => {
         const el = document.getElementById(id);
         if (el && document.activeElement !== el) el.value = v;
@@ -1427,6 +1914,7 @@
 
       setVal('initialCapital', Math.round(appState.initialCapital || 0).toLocaleString('en-US'));
       setVal('annualRate', appState.annualRate);
+      setVal('transferType', appState.transferType || 'reinvest');
       setVal('startDate', appState.startDate);
       setVal('horizonYears', appState.horizonYears);
       setVal('payoutDay', appState.payoutDay);
@@ -1469,6 +1957,7 @@
       setVal('downPaymentDate', appState.downPaymentDate);
       setVal('deliveryDate', appState.deliveryDate);
 
+      setVal('totalRemainingInst', Math.round(appState.totalRemainingInst || 0).toLocaleString('en-US'));
       setVal('instAmount', Math.round(appState.instAmount || 0).toLocaleString('en-US'));
       setVal('instFrequency', String(appState.instFrequency || 3));
       setVal('instCount', appState.instCount);
@@ -1483,9 +1972,24 @@
       setVal('cashMaintenanceFees', Math.round(appState.cashMaintenanceFees || 0).toLocaleString('en-US'));
       setVal('cashPaymentDate', appState.cashPaymentDate);
 
+      // السيارة
+      const carCheck = document.getElementById('carEnabled');
+      if (carCheck) carCheck.checked = Boolean(appState.carEnabled);
+      const carBody = document.getElementById('carSectionBody');
+      if (carBody) carBody.classList.toggle('hidden', !appState.carEnabled);
+      setVal('carPrice', Math.round(appState.carPrice || 0).toLocaleString('en-US'));
+      setVal('carAdminFees', Math.round(appState.carAdminFees || 0).toLocaleString('en-US'));
+      setVal('carDownPaymentPercent', appState.carDownPaymentPercent);
+      setVal('carDownPaymentAmount', Math.round(appState.carDownPaymentAmount || 0).toLocaleString('en-US'));
+      setVal('carFlatInterestRate', appState.carFlatInterestRate);
+      setVal('carInstallmentAmount', Math.round(appState.carInstallmentAmount || 0).toLocaleString('en-US'));
+      setVal('carYears', appState.carYears);
+      setVal('carStartDate', appState.carStartDate);
+
       const filterCheck = document.getElementById('filterEventsOnly');
       if (filterCheck) filterCheck.checked = Boolean(appState.filterEventsOnly);
 
+      renderLumpDepositsUI();
       renderCustomExpensesUI();
       renderSavedScenariosUI();
     }
@@ -1494,6 +1998,7 @@
       appState.downPayment = 0;
       appState.downPaymentPercent = 0;
       appState.deliveryMaintenance = 0;
+      appState.totalRemainingInst = 0;
       appState.instAmount = 0;
       appState.annualBulletCount = 0;
       appState.annualBulletAmount = 0;
@@ -1507,12 +2012,14 @@
 
     function bindAllEvents() {
       const staticInputIds = [
-        'initialCapital', 'annualRate', 'payoutDay', 'horizonYears',
+        'initialCapital', 'annualRate', 'currentCycleProfitInput', 'payoutDay', 'horizonYears',
         'monthlySavings', 'annualBonus', 'rentalMonthlyAmount', 'rentalAnnualIncreasePercent',
         'downPayment', 'downPaymentPercent', 'deliveryMaintenance',
-        'instAmount', 'instYears', 'instCount',
+        'totalRemainingInst', 'instAmount', 'instYears', 'instCount',
         'annualBulletCount', 'annualBulletAmount',
-        'cashTotalPrice', 'cashMaintenanceFees'
+        'cashTotalPrice', 'cashMaintenanceFees',
+        'carPrice', 'carAdminFees', 'carDownPaymentPercent', 'carDownPaymentAmount',
+        'carFlatInterestRate', 'carInstallmentAmount', 'carYears'
       ];
 
       staticInputIds.forEach(id => {
@@ -1528,7 +2035,26 @@
             if (formatted !== '') {
               preserveMoneyInputCursor(el, rawBefore, formatted);
             }
-            appState[id] = val;
+
+            if (id === 'initialCapital') {
+              appState.initialCapitalAuto = false;
+              appState.initialCapital = val;
+            } else if (id === 'currentCycleProfitInput') {
+              appState.manualCycle0Profit = val;
+            } else if (id === 'instAmount') {
+              appState.installmentAmountLocked = true;
+              appState.instAmount = val;
+            } else if (id === 'totalRemainingInst') {
+              appState.installmentAmountLocked = false;
+              appState.totalRemainingInst = val;
+            } else if (id === 'carDownPaymentAmount') {
+              appState.carDownPaymentAmount = val;
+              if (appState.carPrice > 0) {
+                appState.carDownPaymentPercent = Number(((val / appState.carPrice) * 100).toFixed(2));
+              }
+            } else {
+              appState[id] = val;
+            }
           } else if (el.dataset.quarter === 'true') {
             const rawDec = parseDecimal(rawBefore);
             appState[id] = rawDec > 0 ? rawDec : 0.25;
@@ -1599,7 +2125,7 @@
         });
       });
 
-      // أزرار الزيادة والنقصان ▲ ▼
+      // أزرار الزيادة والنقصان الذكية ▲ ▼ على حسب محتوى كل مربع
       document.querySelectorAll('[data-step-target]').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.dataset.stepTarget;
@@ -1609,10 +2135,23 @@
 
           if (el.dataset.money === 'true') {
             const cur = parseWholeMoney(el.value);
-            const step = targetId === 'initialCapital' ? 50000 : 10000;
+            const step = Number(el.dataset.step || 10000);
             const nextVal = Math.max(0, cur + dir * step);
             el.value = nextVal.toLocaleString('en-US');
-            appState[targetId] = nextVal;
+            if (targetId === 'initialCapital') {
+              appState.initialCapitalAuto = false;
+              appState.initialCapital = nextVal;
+            } else if (targetId === 'currentCycleProfitInput') {
+              appState.manualCycle0Profit = nextVal;
+            } else if (targetId === 'instAmount') {
+              appState.installmentAmountLocked = true;
+              appState.instAmount = nextVal;
+            } else if (targetId === 'totalRemainingInst') {
+              appState.installmentAmountLocked = false;
+              appState.totalRemainingInst = nextVal;
+            } else {
+              appState[targetId] = nextVal;
+            }
           } else if (el.dataset.quarter === 'true') {
             const cur = parseDecimal(el.value);
             const nextVal = snapToQuarter(cur + dir * 0.25, 0.25);
@@ -1625,14 +2164,61 @@
             el.value = nextVal;
             if (targetId === 'downPaymentPercent') {
               syncAptDownPaymentFromPercent(nextVal);
+            } else if (targetId === 'instYears') {
+              appState.instYears = nextVal;
+              const freq = Math.max(1, parseInt(appState.instFrequency || 3, 10));
+              const newCount = Math.max(0, Math.round((nextVal * 12) / freq));
+              appState.instCount = newCount;
+              const countEl = document.getElementById('instCount');
+              if (countEl) countEl.value = newCount;
             } else {
               appState[targetId] = nextVal;
+            }
+          } else if (el.dataset.int === 'true') {
+            const minV = Number(el.dataset.min || 0);
+            const maxV = Number(el.dataset.max || 9999);
+            const step = Number(el.dataset.step || 1);
+            const cur = parseIntClamped(el.value, minV, maxV);
+            const nextVal = Math.min(maxV, Math.max(minV, cur + dir * step));
+            el.value = nextVal;
+            appState[targetId] = nextVal;
+            if (targetId === 'instCount') {
+              const freq = Math.max(1, parseInt(appState.instFrequency || 3, 10));
+              const newYears = Number(((nextVal * freq) / 12).toFixed(2));
+              appState.instYears = newYears;
+              const yearsEl = document.getElementById('instYears');
+              if (yearsEl) yearsEl.value = newYears;
             }
           }
 
           renderSimulation();
           saveState();
         });
+      });
+
+      // أزرار التبديل بين تلقائي وإدخال يدوي
+      document.getElementById('badgeInitialCapitalMode')?.addEventListener('click', () => {
+        appState.initialCapitalAuto = !appState.initialCapitalAuto;
+        syncAllUIControlsFromState();
+        renderSimulation();
+        saveState();
+        showToast(appState.initialCapitalAuto ? 'تم تفعيل الحساب التلقائي لرأس المال من الإيداعات' : 'تم التحويل إلى الإدخال اليدوي لرأس المال');
+      });
+
+      document.getElementById('badgeCycle0ProfitMode')?.addEventListener('click', () => {
+        if (appState.manualCycle0Profit !== null) {
+          appState.manualCycle0Profit = null;
+          renderSimulation();
+          saveState();
+          showToast('تمت إعادة ربح الدورة الحالية للحساب التلقائي');
+        }
+      });
+
+      document.getElementById('badgeInstAmountMode')?.addEventListener('click', () => {
+        appState.installmentAmountLocked = !appState.installmentAmountLocked;
+        renderSimulation();
+        saveState();
+        showToast(appState.installmentAmountLocked ? 'تم تثبيت قيمة القسط (حساب الإجمالي تلقائياً)' : 'تم تثبيت إجمالي الأقساط (حساب القسط تلقائياً)');
       });
 
       // إزالة الصفر التلقائي عند التركيز وتخطي الفواصل عند المسح في جميع المربعات الرقمية
@@ -1643,7 +2229,8 @@
           target.dataset.decimal === 'true' ||
           target.dataset.quarter === 'true' ||
           target.dataset.int === 'true' ||
-          target.dataset.dynField === 'amount';
+          target.dataset.dynField === 'amount' ||
+          target.dataset.lumpField === 'amount';
         if (!isNumericBox) return;
 
         const cleanStr = normalizeDigits(target.value).replace(/,/g, '').trim();
@@ -1659,7 +2246,8 @@
           target.dataset.decimal === 'true' ||
           target.dataset.quarter === 'true' ||
           target.dataset.int === 'true' ||
-          target.dataset.dynField === 'amount';
+          target.dataset.dynField === 'amount' ||
+          target.dataset.lumpField === 'amount';
         if (!isNumericBox) return;
 
         if (target.value.trim() === '') {
@@ -1670,7 +2258,9 @@
       document.addEventListener('keydown', (e) => {
         const target = e.target;
         if (!target || target.tagName !== 'INPUT') return;
-        const isMoneyBox = target.dataset.money === 'true' || target.dataset.dynField === 'amount';
+        const isMoneyBox = target.dataset.money === 'true' ||
+          target.dataset.dynField === 'amount' ||
+          target.dataset.lumpField === 'amount';
         if (!isMoneyBox) return;
 
         const selStart = target.selectionStart;
@@ -1695,7 +2285,7 @@
       // التواريخ والقوائم والتبديلات
       const dateIds = [
         'startDate', 'rentalStartDate', 'downPaymentDate', 'deliveryDate',
-        'instStartDate', 'annualBulletStartDate', 'cashPaymentDate'
+        'instStartDate', 'annualBulletStartDate', 'cashPaymentDate', 'carStartDate'
       ];
       dateIds.forEach(id => {
         const el = document.getElementById(id);
@@ -1705,6 +2295,11 @@
           renderSimulation();
           saveState();
         });
+      });
+
+      document.getElementById('transferType')?.addEventListener('change', (e) => {
+        appState.transferType = e.target.value;
+        saveState();
       });
 
       const freqEl = document.getElementById('instFrequency');
@@ -1732,6 +2327,13 @@
         saveState();
       });
 
+      document.getElementById('carEnabled')?.addEventListener('change', (e) => {
+        appState.carEnabled = e.target.checked;
+        syncAllUIControlsFromState();
+        renderSimulation();
+        saveState();
+      });
+
       document.getElementById('btnZeroAptFields')?.addEventListener('click', zeroAptFields);
 
       document.getElementById('btnModeInstallment')?.addEventListener('click', () => {
@@ -1753,6 +2355,82 @@
         renderSimulation();
         saveState();
       });
+
+      // الإيداعات المقطوعة (Lump-sum deposits)
+      document.getElementById('btnAddLumpDeposit')?.addEventListener('click', () => {
+        if (!Array.isArray(appState.lumpDeposits)) appState.lumpDeposits = [];
+        appState.lumpDeposits.push({
+          id: `lump_${Date.now()}`,
+          label: 'إيداع مقطوع / جمعية',
+          amount: 100000,
+          date: appState.startDate || '2027-01-01'
+        });
+        renderLumpDepositsUI();
+        renderSimulation();
+        saveState();
+      });
+
+      const lumpList = document.getElementById('lumpDepositsList');
+      if (lumpList) {
+        lumpList.addEventListener('input', (e) => {
+          const target = e.target;
+          const field = target.dataset.lumpField;
+          const idx = Number(target.dataset.idx);
+          if (!field || Number.isNaN(idx) || !appState.lumpDeposits[idx]) return;
+
+          const item = appState.lumpDeposits[idx];
+          if (field === 'amount') {
+            const rawBefore = target.value;
+            const val = parseWholeMoney(rawBefore);
+            const formatted = rawBefore.trim() === '' ? '' : val.toLocaleString('en-US');
+            target.value = formatted;
+            if (formatted !== '') {
+              preserveMoneyInputCursor(target, rawBefore, formatted);
+            }
+            item.amount = val;
+          } else if (field === 'label') {
+            item.label = target.value;
+          }
+          renderSimulation();
+          saveState();
+        });
+
+        lumpList.addEventListener('change', (e) => {
+          const target = e.target;
+          if (target.dataset.lumpField === 'date') {
+            const idx = Number(target.dataset.idx);
+            if (appState.lumpDeposits[idx]) {
+              appState.lumpDeposits[idx].date = target.value;
+              renderSimulation();
+              saveState();
+            }
+          }
+        });
+
+        lumpList.addEventListener('click', (e) => {
+          const stepBtn = e.target.closest('[data-lump-step]');
+          if (stepBtn) {
+            const idx = Number(stepBtn.dataset.lumpStep);
+            const dir = Number(stepBtn.dataset.dir || 1);
+            if (appState.lumpDeposits[idx]) {
+              appState.lumpDeposits[idx].amount = Math.max(0, (appState.lumpDeposits[idx].amount || 0) + dir * 25000);
+              renderLumpDepositsUI();
+              renderSimulation();
+              saveState();
+            }
+            return;
+          }
+
+          const removeBtn = e.target.closest('[data-remove-lump]');
+          if (removeBtn) {
+            const idx = Number(removeBtn.dataset.removeLump);
+            appState.lumpDeposits.splice(idx, 1);
+            renderLumpDepositsUI();
+            renderSimulation();
+            saveState();
+          }
+        });
+      }
 
       // المصاريف المخصصة
       document.getElementById('btnAddCustomExpense')?.addEventListener('click', () => {
@@ -1806,6 +2484,19 @@
         });
 
         customList.addEventListener('click', (e) => {
+          const stepBtn = e.target.closest('[data-exp-step]');
+          if (stepBtn) {
+            const idx = Number(stepBtn.dataset.expStep);
+            const dir = Number(stepBtn.dataset.dir || 1);
+            if (appState.customExpenses[idx]) {
+              appState.customExpenses[idx].amount = Math.max(0, (appState.customExpenses[idx].amount || 0) + dir * 25000);
+              renderCustomExpensesUI();
+              renderSimulation();
+              saveState();
+            }
+            return;
+          }
+
           const removeBtn = e.target.closest('[data-remove-exp]');
           if (removeBtn) {
             const idx = Number(removeBtn.dataset.removeExp);
@@ -1900,7 +2591,7 @@
           'الشهر': r.monthLabel,
           'الرصيد الافتتاحي (ج.م)': r.openingBalance,
           'عائد ثاندر (ج.م)': r.thndrProfit,
-          'إيجار وادخار (ج.م)': r.extraInflow,
+          'إيداع وإيجار (ج.م)': r.extraInflow,
           'التزامات خارجة (ج.م)': r.outflow,
           'الرصيد الختامي (ج.م)': r.closingBalance,
           'البيان': r.notesText
@@ -1914,7 +2605,7 @@
 
       document.getElementById('btnExportJson')?.addEventListener('click', () => {
         const payload = {
-          version: 4,
+          version: 5,
           exportedAt: new Date().toISOString(),
           activeScenarioId,
           appState,

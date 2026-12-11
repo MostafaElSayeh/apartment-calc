@@ -235,6 +235,11 @@
             <i data-lucide="table-properties" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
             <span>الجدول</span>
           </a>
+          <a href="#sec-negotiation" data-nav-target="sec-negotiation"
+            class="quick-nav-btn inline-flex items-center gap-1.5 px-3 py-1 sm:py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-extrabold transition whitespace-nowrap">
+            <i data-lucide="handshake" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i>
+            <span>نصائح التفاوض</span>
+          </a>
         </nav>
       </div>
     </section>
@@ -257,6 +262,20 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnSetDefaultScenario"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/80 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-extrabold transition cursor-pointer"
+            title="تعيين السيناريو المفتوح ليُفتح افتراضياً">
+            <i data-lucide="star" class="w-3.5 h-3.5"></i>
+            <span id="btnSetDefaultScenarioLabel">تعيين كافتراضي</span>
+          </button>
+
+          <button type="button" id="btnToggleRenameScenario"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/80 dark:hover:bg-sky-900/70 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-extrabold transition cursor-pointer"
+            title="تغيير اسم السيناريو المفتوح">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span>إعادة تسمية</span>
+          </button>
+
           <button type="button" id="btnUpdateActiveScenario"
             class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-extrabold transition cursor-pointer">
             <i data-lucide="save" class="w-3.5 h-3.5"></i>
@@ -280,6 +299,21 @@
             <span>استعادة الافتراضي</span>
           </button>
         </div>
+      </div>
+
+      <!-- شريط إعادة التسمية المدمج -->
+      <div id="renameScenarioBar" class="hidden mb-3 p-2.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-extrabold text-sky-900 dark:text-sky-300">الاسم الجديد للسيناريو:</span>
+        <input type="text" id="renameScenarioInput"
+          class="flex-1 min-w-[180px] rounded-lg border border-sky-300 dark:border-sky-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-sky-500" />
+        <button type="button" id="btnConfirmRenameScenario"
+          class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition cursor-pointer">
+          تأكيد الاسم
+        </button>
+        <button type="button" id="btnCancelRenameScenario"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition cursor-pointer">
+          إلغاء
+        </button>
       </div>
 
       <div id="savedScenariosContainer" class="flex flex-wrap gap-2"></div>
@@ -361,6 +395,7 @@
                   <button type="button" data-step-target="currentCycleProfitInput" data-step-dir="-1" class="w-6 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                 </div>
               </div>
+              <p id="cycle0PayoutNote" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 mt-1 leading-relaxed"></p>
             </div>
 
             <div>
@@ -382,7 +417,14 @@
             </div>
 
             <div>
-              <label for="horizonYears" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">مدة المحاكاة (سنوات)</label>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label for="horizonYears" class="text-xs font-bold text-slate-700 dark:text-slate-300">مدة المحاكاة (سنوات)</label>
+                <button type="button" id="badgeHorizonYearsMode"
+                  class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
+                  title="اضغط للتبديل بين التحديد التلقائي حسب آخر التزام وبين الإدخال اليدوي">
+                  تلقائي
+                </button>
+              </div>
               <div class="relative flex items-center">
                 <input type="text" id="horizonYears" inputmode="decimal" data-quarter="true" data-step="0.25"
                   class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
@@ -391,6 +433,7 @@
                   <button type="button" data-step-target="horizonYears" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                 </div>
               </div>
+              <p id="horizonAutoHint" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-1"></p>
             </div>
 
             <div>
@@ -931,6 +974,26 @@
             </table>
           </div>
         </div>
+
+        <!-- بطاقة نصائح المفاوضات العقارية -->
+        <div id="sec-negotiation" class="section-anchor bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3 transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 flex items-center justify-center">
+                <i data-lucide="handshake" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-black text-slate-900 dark:text-white">نصائح ذكية للمفاوضات العقارية</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">نقاط تفاوض عملية مخصصة بناءً على أرقام خطتك الحالية</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+              تُحدّث تلقائياً مع أرقامك
+            </span>
+          </div>
+
+          <div id="negotiationTipsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
       </div>
 
     </div>
@@ -1070,6 +1133,7 @@
         transferType: 'reinvest',
         startDate: '2027-01-01',
         horizonYears: 4.5,
+        horizonYearsAuto: true,
         payoutDay: 1,
 
         // الإيداعات المقطوعة (Lump-sum deposits)
@@ -1188,6 +1252,7 @@
 
     let appState = createDefaultState();
     let savedScenariosList = getBuiltinScenarios();
+    let defaultScenarioId = 'builtin_next_point';
     let activeScenarioId = 'builtin_next_point';
     let balanceChartInstance = null;
     let lastSimResult = null;
@@ -1237,6 +1302,9 @@
               if (Array.isArray(data.savedScenariosList) && data.savedScenariosList.length > 0) {
                 savedScenariosList = data.savedScenariosList;
               }
+              if ('defaultScenarioId' in data) {
+                defaultScenarioId = data.defaultScenarioId || null;
+              }
               if ('activeScenarioId' in data) {
                 activeScenarioId = data.activeScenarioId || null;
               }
@@ -1272,6 +1340,7 @@
           {
             clientRev: localRevisionCounter,
             updatedAt: new Date().toISOString(),
+            defaultScenarioId: defaultScenarioId || null,
             activeScenarioId: activeScenarioId || null,
             appState,
             savedScenariosList
@@ -1296,8 +1365,71 @@
     }
 
     // =========================================================================
-    // 3. الترابط التلقائي للحقول (رأس المال، الأقساط، المقدم، السيارة)
+    // 3. الترابط التلقائي للحقول (رأس المال، الأقساط، المقدم، السيارة، ومدة المحاكاة)
     // =========================================================================
+    function computeAutoHorizonYears(state) {
+      const startYm = getMonthKey(state.startDate || '2027-01-01');
+      const [sY, sM] = startYm.split('-').map(Number);
+      let maxMonthsDiff = 12;
+
+      const considerDate = (isoStr) => {
+        if (!isoStr) return;
+        const ym = getMonthKey(isoStr);
+        const [y, m] = ym.split('-').map(Number);
+        if (!Number.isFinite(y) || !Number.isFinite(m)) return;
+        const diff = (y - sY) * 12 + (m - sM) + 1;
+        if (diff > maxMonthsDiff) maxMonthsDiff = diff;
+      };
+
+      if (state.aptEnabled) {
+        if (state.paymentMode === 'cash') {
+          considerDate(state.cashPaymentDate || state.startDate);
+        } else {
+          considerDate(state.downPaymentDate || state.startDate);
+          if ((state.deliveryMaintenance || 0) > 0) {
+            considerDate(state.deliveryDate || state.startDate);
+          }
+          const freq = Math.max(1, parseInt(state.instFrequency || 3, 10));
+          const count = Math.max(0, parseInt(state.instCount || 0, 10));
+          if (count > 0 && (state.instAmount || 0) > 0) {
+            const lastInstIso = addMonthsToISO(state.instStartDate || state.startDate, (count - 1) * freq);
+            considerDate(lastInstIso);
+          }
+          const bCount = Math.max(0, parseInt(state.annualBulletCount || 0, 10));
+          if (bCount > 0 && (state.annualBulletAmount || 0) > 0) {
+            const lastBulletIso = addMonthsToISO(state.annualBulletStartDate || state.startDate, (bCount - 1) * 12);
+            considerDate(lastBulletIso);
+          }
+        }
+      }
+
+      if (Array.isArray(state.customExpenses)) {
+        state.customExpenses.forEach(exp => {
+          if (exp && (exp.amount || 0) > 0 && exp.date) {
+            considerDate(exp.date);
+          }
+        });
+      }
+
+      if (!state.initialCapitalAuto && Array.isArray(state.lumpDeposits)) {
+        state.lumpDeposits.forEach(dep => {
+          if (dep && (dep.amount || 0) > 0 && dep.date) {
+            considerDate(dep.date);
+          }
+        });
+      }
+
+      if (state.carEnabled) {
+        const cMonths = Math.max(1, Math.round((state.carYears || 4) * 12));
+        const lastCarIso = addMonthsToISO(state.carStartDate || state.startDate, cMonths);
+        considerDate(lastCarIso);
+      }
+
+      // إضافة شهرين هامش بعد آخر التزام وتقريبها لأقرب ربع سنة
+      const rawYears = (maxMonthsDiff + 2) / 12;
+      return snapToQuarter(Math.max(1, rawYears), 0.5);
+    }
+
     function syncAutoDerivedFields() {
       // 1) رأس المال التلقائي من الإيداعات المقطوعة
       if (appState.initialCapitalAuto) {
@@ -1305,7 +1437,12 @@
         appState.initialCapital = sumLumps;
       }
 
-      // 2) ترابط الأقساط (عدد الأقساط × قيمة القسط = إجمالي الأقساط المتبقية)
+      // 2) مدة المحاكاة التلقائية حسب آخر التزام أو مصروف
+      if (appState.horizonYearsAuto !== false) {
+        appState.horizonYears = computeAutoHorizonYears(appState);
+      }
+
+      // 3) ترابط الأقساط (عدد الأقساط × قيمة القسط = إجمالي الأقساط المتبقية)
       const count = Math.max(0, Math.round(appState.instCount || 0));
       if (appState.installmentAmountLocked) {
         const amt = Math.max(0, Math.round(appState.instAmount || 0));
@@ -1315,7 +1452,7 @@
         appState.instAmount = count > 0 ? Math.round(rem / count) : 0;
       }
 
-      // 3) ترابط تمويل السيارة
+      // 4) ترابط تمويل السيارة
       if (appState.carEnabled) {
         const cPrice = Math.max(0, Math.round(appState.carPrice || 0));
         const cPct = Math.min(100, Math.max(0, Number(appState.carDownPaymentPercent || 0)));
@@ -1678,6 +1815,102 @@
       const sim = computeSimulationData(appState);
       lastSimResult = sim;
       updateDynamicKpiHeaders(sim);
+
+      // تحديث حقل وشارة وتنبيه ربح الدورة الحالية
+      const cycle0Input = document.getElementById('currentCycleProfitInput');
+      const cycle0Badge = document.getElementById('badgeCycle0ProfitMode');
+      const cycle0Note = document.getElementById('cycle0PayoutNote');
+      const isManualProfit = appState.manualCycle0Profit !== null && appState.manualCycle0Profit !== undefined;
+      const effectiveCycle0Profit = isManualProfit ? Math.max(0, Math.round(appState.manualCycle0Profit)) : sim.computedCycle0Profit;
+
+      if (cycle0Input && document.activeElement !== cycle0Input) {
+        cycle0Input.value = effectiveCycle0Profit.toLocaleString('en-US');
+      }
+      if (cycle0Badge) {
+        if (isManualProfit) {
+          cycle0Badge.textContent = 'يدوي (اضغط للتلقائي)';
+          cycle0Badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition cursor-pointer';
+        } else {
+          cycle0Badge.textContent = 'تلقائي';
+          cycle0Badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer';
+        }
+      }
+      if (cycle0Note) {
+        const startYm = getMonthKey(appState.startDate || '2027-01-01');
+        const nextCycleIso = addMonthsToISO(`${startYm}-01`, 1);
+        const nextMonthLabel = formatMonthArabic(getMonthKey(nextCycleIso));
+        const pDay = Math.min(28, Math.max(1, parseInt(appState.payoutDay || 1, 10)));
+        const transferHint = appState.transferType === 'reinvest'
+          ? 'تُضاف تلقائياً للرصيد'
+          : appState.transferType === 'bank'
+            ? 'تحويل بنكي دوري'
+            : 'متاحة للسحب الفوري';
+        cycle0Note.textContent = `موعد نزول/سحب الأرباح: يوم ${pDay} ${nextMonthLabel} — الأرباح المتوقعة: ${formatEGP(effectiveCycle0Profit)} (${transferHint})`;
+      }
+
+      // تحديث حقل وشارة مدة المحاكاة التلقائية
+      const horizonInput = document.getElementById('horizonYears');
+      const horizonBadge = document.getElementById('badgeHorizonYearsMode');
+      const horizonHint = document.getElementById('horizonAutoHint');
+      const isHorizonAuto = appState.horizonYearsAuto !== false;
+      if (horizonInput && document.activeElement !== horizonInput) {
+        horizonInput.value = appState.horizonYears;
+      }
+      if (horizonBadge) {
+        if (isHorizonAuto) {
+          horizonBadge.textContent = 'تلقائي';
+          horizonBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer';
+        } else {
+          horizonBadge.textContent = 'يدوي (اضغط للتلقائي)';
+          horizonBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition cursor-pointer';
+        }
+      }
+      if (horizonHint) {
+        horizonHint.textContent = isHorizonAuto
+          ? `محسوبة تلقائياً لتغطية آخر التزام (${Math.round((appState.horizonYears || 4) * 12)} شهراً)`
+          : `مدة محددة يدوياً (${Math.round((appState.horizonYears || 4) * 12)} شهراً)`;
+      }
+
+      // تحديث شارة رأس المال
+      const capBadge = document.getElementById('badgeInitialCapitalMode');
+      if (capBadge) {
+        if (appState.initialCapitalAuto) {
+          capBadge.textContent = 'تلقائي من الإيداعات';
+          capBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer';
+        } else {
+          capBadge.textContent = 'إدخال يدوي';
+          capBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 transition cursor-pointer';
+        }
+      }
+
+      // تحديث شارة القسط وإجمالي الأقساط المتبقية
+      const instAmtBadge = document.getElementById('badgeInstAmountMode');
+      const remInstBadge = document.getElementById('badgeTotalRemainingInstMode');
+      const aptSummaryBadge = document.getElementById('aptTotalInstSummaryBadge');
+      const aptDpHint = document.getElementById('aptDownPaymentRatioHint');
+      if (instAmtBadge && remInstBadge) {
+        if (appState.installmentAmountLocked) {
+          instAmtBadge.textContent = 'إدخال يدوي';
+          instAmtBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer';
+          remInstBadge.textContent = 'تلقائي';
+          remInstBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800';
+        } else {
+          instAmtBadge.textContent = 'تلقائي';
+          instAmtBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 hover:bg-sky-200 transition cursor-pointer';
+          remInstBadge.textContent = 'إدخال يدوي';
+          remInstBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+        }
+      }
+      if (aptSummaryBadge) {
+        aptSummaryBadge.textContent = `إجمالي الأقساط: ${formatEGP(sim.aptInfo.totalInst)}`;
+      }
+      if (aptDpHint) {
+        const totalUnitPrice = (appState.downPayment || 0) + sim.aptInfo.totalInst + (appState.deliveryMaintenance || 0);
+        aptDpHint.textContent = totalUnitPrice > 0
+          ? `إجمالي تكلفة الشقة: ${formatEGP(totalUnitPrice)} (المقدم يمثل ${appState.downPaymentPercent || 0}% من أصل الثمن)`
+          : '';
+      }
+
       // تحديث بطاقات KPI
       const kpiFinal = document.getElementById('kpiFinalBalance');
       if (kpiFinal) {
@@ -1719,6 +1952,103 @@
 
       renderLedgerTable(sim.rows);
       renderBalanceChart(sim.rows);
+      renderNegotiationTips(sim);
+    }
+
+    function renderNegotiationTips(sim) {
+      const grid = document.getElementById('negotiationTipsGrid');
+      if (!grid) return;
+
+      const tips = [];
+      const dp = Math.max(0, Math.round(appState.downPayment || 0));
+      const totalInst = sim.aptInfo.totalInst;
+      const totalUnit = appState.paymentMode === 'cash'
+        ? (appState.cashTotalPrice || 0) + (appState.cashMaintenanceFees || 0)
+        : dp + totalInst + (appState.deliveryMaintenance || 0);
+
+      // 1) نصيحة المقدم الكبير أو السداد المعجل
+      if (appState.aptEnabled && appState.paymentMode === 'installment' && dp > 0) {
+        const targetDiscount = Math.round(totalUnit * 0.06);
+        tips.push({
+          icon: 'percent',
+          color: 'emerald',
+          title: `استثمر قوة المقدم (${appState.downPaymentPercent || 0}%) لطلب خصم`,
+          body: `دفعك لمقدم بقيمة ${formatEGP(dp)} سيولة قوية جداً للبائع/المطور؛ تفاوض على خصم يتراوح بين 5% و8% (حوالي ${formatEGP(targetDiscount)}) أو إعفائك من وديعة الصيانة.`
+        });
+      } else if (appState.aptEnabled && appState.paymentMode === 'cash') {
+        tips.push({
+          icon: 'banknote',
+          color: 'emerald',
+          title: 'ميزة المشتري الكاش الجاهز',
+          body: `السداد الكاش يمنحك أقوى ورقة ضغط في السوق؛ لا تقبل بأقل من خصم 15% إلى 25% عن سعر التقسيط، واشترط استلام مخالصة مالية ونقل ملكية فوري في نفس الجلسة.`
+        });
+      }
+
+      // 2) نصيحة حماية سيولة ثاندر
+      if (sim.minBalance < 300000) {
+        tips.push({
+          icon: 'shield-alert',
+          color: 'rose',
+          title: 'تأمين هامش السيولة في ثاندر',
+          body: `أدنى رصيد تصل إليه محفظتك هو ${formatEGP(sim.minBalance)} في ${formatMonthArabic(sim.minBalanceMonth)}. حاول ترحيل أول قسط 3 شهور أو تقسيم المقدم على دفعتين لإبقاء أرباح ثاندر تعمل لصالحك أطول فترة.`
+        });
+      } else {
+        tips.push({
+          icon: 'trending-up',
+          color: 'sky',
+          title: 'توظيف الفائض النقدي الآمن',
+          body: `خطتك تحافظ على رصيد أمان لا يقل عن ${formatEGP(sim.minBalance)}؛ يمكنك التفاوض على سعر أقل مقابل تقليص مدة التقسيط سنة واحدة إذا عرض البائع خصماً مجزياً.`
+        });
+      }
+
+      // 3) نصيحة ربط الاستلام بالأقساط والعدادات
+      tips.push({
+        icon: 'file-check-2',
+        color: 'amber',
+        title: 'ربط الدفعات بمراحل التنفيذ والاستلام',
+        body: 'اشترط في العقد تأجيل دفعة الاستلام والصيانة لحين محضر الاستلام الفعلي وتشغيل المرافق (كهرباء ومياه)، وتثبيت غرامة تأخير شهرية واضحة على البائع تعادل القيمة الإيجارية.'
+      });
+
+      // 4) نصيحة العائد الإيجاري مقابل الفائدة
+      if (appState.rentalEnabled && appState.rentalMonthlyAmount > 0 && totalUnit > 0) {
+        const annualRent = appState.rentalMonthlyAmount * 12;
+        const grossYield = ((annualRent / totalUnit) * 100).toFixed(1);
+        tips.push({
+          icon: 'building',
+          color: 'violet',
+          title: `معيار العائد الإيجاري (${grossYield}% سنوياً)`,
+          body: `الإيجار المتوقع (${formatEGP(appState.rentalMonthlyAmount)}/شهر) يغطي جزءاً مهماً من الأقساط. تفاوض على استلام المفتاح للتشطيب مبكراً قبل موعد الاستلام الرسمي بـ 3 شهور لكسب إيجار إضافي.`
+        });
+      } else {
+        tips.push({
+          icon: 'scale',
+          color: 'violet',
+          title: 'التحقق المستندي قبل التوقيع',
+          body: 'اطلب صورة إخطار التخصيص، محضر الاستلام، وكشف حساب حديث يثبت سداد الأقساط السابقة وعدم وجود رهونات أو غرامات تأخير قبل دفع أي عربون.'
+        });
+      }
+
+      const colorStyles = {
+        emerald: 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300',
+        rose: 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-800/70 text-rose-800 dark:text-rose-300',
+        sky: 'bg-sky-50/70 dark:bg-sky-950/30 border-sky-200/80 dark:border-sky-800/70 text-sky-800 dark:text-sky-300',
+        amber: 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-800/70 text-amber-800 dark:text-amber-300',
+        violet: 'bg-violet-50/70 dark:bg-violet-950/30 border-violet-200/80 dark:border-violet-800/70 text-violet-800 dark:text-violet-300'
+      };
+
+      grid.innerHTML = tips.map(t => `
+        <div class="rounded-xl border p-3.5 space-y-1.5 ${colorStyles[t.color] || colorStyles.amber}">
+          <div class="flex items-center gap-2">
+            <i data-lucide="${t.icon}" class="w-4 h-4 shrink-0"></i>
+            <h3 class="text-xs font-black">${t.title}</h3>
+          </div>
+          <p class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 leading-relaxed">${t.body}</p>
+        </div>
+      `).join('');
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
     }
 
     function renderLedgerTable(rows) {
@@ -1838,6 +2168,9 @@
     function renderSavedScenariosUI() {
       const container = document.getElementById('savedScenariosContainer');
       const restoreBtn = document.getElementById('btnRestoreDefaultScenarios');
+      const setDefaultBtn = document.getElementById('btnSetDefaultScenario');
+      const setDefaultLabel = document.getElementById('btnSetDefaultScenarioLabel');
+      const toggleRenameBtn = document.getElementById('btnToggleRenameScenario');
       const updateActiveBtn = document.getElementById('btnUpdateActiveScenario');
       const updateActiveLabel = document.getElementById('btnUpdateActiveScenarioLabel');
       const headerScenarioText = document.getElementById('headerActiveScenarioText');
@@ -1851,9 +2184,11 @@
       }
 
       const activeSc = activeScenarioId ? savedScenariosList.find(s => s.id === activeScenarioId) : null;
+      const isAlreadyDefault = Boolean(activeSc && activeSc.id === defaultScenarioId);
+
       if (headerScenarioText && headerScenarioBadge) {
         if (activeSc) {
-          headerScenarioText.textContent = activeSc.name;
+          headerScenarioText.textContent = isAlreadyDefault ? `★ ${activeSc.name} (افتراضي)` : activeSc.name;
           headerScenarioBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold bg-emerald-100/90 text-emerald-950 border border-emerald-300 px-2.5 py-0.5 rounded-full max-w-[260px] sm:max-w-[380px]';
           headerScenarioBadge.title = `السيناريو المفتوح حالياً: ${activeSc.name}`;
         } else {
@@ -1861,6 +2196,19 @@
           headerScenarioBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full max-w-[260px] sm:max-w-[380px]';
           headerScenarioBadge.title = 'تعديلات حرة غير مرتبطة بسيناريو محفوظ';
         }
+      }
+
+      if (setDefaultBtn && setDefaultLabel) {
+        if (activeSc) {
+          setDefaultBtn.classList.remove('hidden');
+          setDefaultLabel.textContent = isAlreadyDefault ? 'السيناريو الافتراضي ★' : 'تعيين كافتراضي';
+        } else {
+          setDefaultBtn.classList.add('hidden');
+        }
+      }
+
+      if (toggleRenameBtn) {
+        toggleRenameBtn.classList.toggle('hidden', !activeSc);
       }
 
       if (updateActiveBtn && updateActiveLabel) {
@@ -1874,14 +2222,16 @@
 
       container.innerHTML = savedScenariosList.map(sc => {
         const isActive = sc.id === activeScenarioId;
+        const isDef = sc.id === defaultScenarioId;
         const chipStyle = isActive
           ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
           : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
 
         return `
           <div class="inline-flex items-center rounded-xl border text-xs font-extrabold transition ${chipStyle}">
-            <button type="button" data-load-scenario="${sc.id}" class="px-3 py-1.5 cursor-pointer">
-              ${sc.name}
+            <button type="button" data-load-scenario="${sc.id}" class="px-3 py-1.5 cursor-pointer inline-flex items-center gap-1">
+              ${isDef ? '<span class="text-amber-300" title="السيناريو الافتراضي">★</span>' : ''}
+              <span>${sc.name}</span>
             </button>
             <button type="button" data-delete-scenario="${sc.id}" class="pl-2.5 pr-1 py-1.5 opacity-75 hover:opacity-100 cursor-pointer" title="حذف السيناريو">
               ×
@@ -2147,6 +2497,9 @@
             }
           } else if (el.dataset.quarter === 'true') {
             const rawDec = parseDecimal(rawBefore);
+            if (id === 'horizonYears') {
+              appState.horizonYearsAuto = false;
+            }
             appState[id] = rawDec > 0 ? rawDec : 0.25;
           } else if (el.dataset.decimal === 'true') {
             const val = parseDecimal(rawBefore);
@@ -2188,6 +2541,9 @@
             const rawDec = parseDecimal(el.value);
             const val = snapToQuarter(rawDec, 0.25);
             el.value = val;
+            if (id === 'horizonYears') {
+              appState.horizonYearsAuto = false;
+            }
             appState[id] = val;
             renderSimulation();
             saveState();
@@ -2246,6 +2602,9 @@
             const cur = parseDecimal(el.value);
             const nextVal = snapToQuarter(cur + dir * 0.25, 0.25);
             el.value = nextVal;
+            if (targetId === 'horizonYears') {
+              appState.horizonYearsAuto = false;
+            }
             appState[targetId] = nextVal;
           } else if (el.dataset.decimal === 'true') {
             const step = Number(el.dataset.step || 0.25);
@@ -2302,6 +2661,14 @@
           saveState();
           showToast('تمت إعادة ربح الدورة الحالية للحساب التلقائي');
         }
+      });
+
+      document.getElementById('badgeHorizonYearsMode')?.addEventListener('click', () => {
+        appState.horizonYearsAuto = !(appState.horizonYearsAuto !== false);
+        syncAllUIControlsFromState();
+        renderSimulation();
+        saveState();
+        showToast(appState.horizonYearsAuto ? 'تم تفعيل حساب مدة المحاكاة تلقائياً حسب آخر التزام' : 'تم التحويل إلى التحديد اليدوي لمدة المحاكاة');
       });
 
       document.getElementById('badgeInstAmountMode')?.addEventListener('click', () => {
@@ -2389,6 +2756,13 @@
 
       document.getElementById('transferType')?.addEventListener('change', (e) => {
         appState.transferType = e.target.value;
+        renderSimulation();
+        saveState();
+      });
+
+      document.getElementById('rentalEnabled')?.addEventListener('change', (e) => {
+        appState.rentalEnabled = e.target.checked;
+        syncAllUIControlsFromState();
         renderSimulation();
         saveState();
       });
@@ -2643,6 +3017,50 @@
         sc.state = JSON.parse(JSON.stringify(appState));
         persistToCloudNow();
         showToast(`تم تحديث "${sc.name}" في السحابة`);
+      });
+
+      document.getElementById('btnSetDefaultScenario')?.addEventListener('click', () => {
+        if (!activeScenarioId) return;
+        const sc = savedScenariosList.find(s => s.id === activeScenarioId);
+        if (!sc) return;
+        defaultScenarioId = sc.id;
+        renderSavedScenariosUI();
+        persistToCloudNow();
+        showToast(`تم تعيين "${sc.name}" كسيناريو افتراضي`);
+      });
+
+      document.getElementById('btnToggleRenameScenario')?.addEventListener('click', () => {
+        if (!activeScenarioId) return;
+        const sc = savedScenariosList.find(s => s.id === activeScenarioId);
+        if (!sc) return;
+        const bar = document.getElementById('renameScenarioBar');
+        const inp = document.getElementById('renameScenarioInput');
+        if (bar && inp) {
+          bar.classList.remove('hidden');
+          inp.value = sc.name;
+          inp.focus();
+          inp.select();
+        }
+      });
+
+      document.getElementById('btnCancelRenameScenario')?.addEventListener('click', () => {
+        document.getElementById('renameScenarioBar')?.classList.add('hidden');
+      });
+
+      document.getElementById('btnConfirmRenameScenario')?.addEventListener('click', () => {
+        if (!activeScenarioId) return;
+        const sc = savedScenariosList.find(s => s.id === activeScenarioId);
+        const inp = document.getElementById('renameScenarioInput');
+        const newName = (inp?.value || '').trim();
+        if (!sc || !newName) {
+          showToast('اكتب اسماً صحيحاً للسيناريو', 'error');
+          return;
+        }
+        sc.name = newName;
+        document.getElementById('renameScenarioBar')?.classList.add('hidden');
+        renderSavedScenariosUI();
+        persistToCloudNow();
+        showToast(`تم تغيير اسم السيناريو إلى "${newName}"`);
       });
 
       document.getElementById('btnRestoreDefaultScenarios')?.addEventListener('click', () => {

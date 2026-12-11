@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Apartment Calculator — محاكي سداد العقار وعوائد ثاندر</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -21,7 +26,7 @@
       color: #0f172a;
     }
     .section-anchor {
-      scroll-margin-top: 195px;
+      scroll-margin-top: 170px;
     }
     .quick-nav-btn.is-active,
     .quick-nav-btn.is-active:hover,
@@ -29,6 +34,29 @@
       background-color: #0f172a !important;
       color: #ffffff !important;
       border-color: #0f172a !important;
+    }
+    html.dark .quick-nav-btn.is-active,
+    html.dark .quick-nav-btn.is-active:hover,
+    html.dark .quick-nav-btn.is-active:focus {
+      background-color: #10b981 !important;
+      color: #022c22 !important;
+      border-color: #10b981 !important;
+    }
+    html.dark body {
+      background-color: #020617;
+      color: #f1f5f9;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+    html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    html.dark input[type="date"] {
+      color-scheme: dark;
     }
     input, select, button {
       font-family: 'Cairo', sans-serif;
@@ -55,52 +83,59 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
+<body class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-emerald-100 selection:text-emerald-900 transition-colors duration-200">
 
   <!-- إشعار عائم بدل alert() -->
   <div id="toastContainer" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
   <!-- رأس الصفحة والشريط العلوي -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-xs transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-md shrink-0">
-          <i data-lucide="calculator" class="w-5 h-5"></i>
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-md shrink-0">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
         </div>
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-tight">Apartment Calculator</h1>
+            <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight leading-tight">Apartment Calculator</h1>
             <span id="headerActiveScenarioBadge"
-              class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full max-w-[240px] sm:max-w-[340px]"
+              class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full max-w-[220px] sm:max-w-[320px]"
               title="السيناريو المفتوح حالياً">
-              <i data-lucide="folder-open" class="w-3 h-3 text-emerald-700 shrink-0"></i>
+              <i data-lucide="folder-open" class="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
               <span id="headerActiveScenarioText" class="truncate">وضع حر (غير محفوظ كسيناريو)</span>
             </span>
             <span id="cloudSyncBadge"
-              class="inline-flex items-center gap-1 text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full"
+              class="inline-flex items-center gap-1 text-[11px] font-bold bg-sky-50 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 px-2.5 py-0.5 rounded-full"
               title="حالة المزامنة السحابية التلقائية">
               <i data-lucide="cloud" class="w-3 h-3 shrink-0"></i>
               <span id="cloudSyncText">جاري الاتصال بالسحابة...</span>
             </span>
           </div>
-          <p class="text-xs text-slate-500 font-medium">محاكي خطة سداد العقار وعوائد ثاندر كلاودز والتدفقات النقدية</p>
+          <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 font-medium">محاكي خطة سداد العقار وعوائد ثاندر كلاودز والتدفقات النقدية</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btnToggleDarkTheme"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 text-xs font-extrabold transition cursor-pointer"
+          title="تبديل الوضع الليلي / النهاري">
+          <i id="iconThemeMoon" data-lucide="moon" class="w-4 h-4"></i>
+          <i id="iconThemeSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+          <span id="themeToggleLabel" class="hidden md:inline">الوضع الليلي</span>
+        </button>
         <button type="button" id="btnExportExcel"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
-          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-          <span>تصدير Excel</span>
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          <span>Excel</span>
         </button>
         <button type="button" id="btnExportJson"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span>نسخة JSON</span>
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>JSON</span>
         </button>
         <label for="inputImportJson"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-          <i data-lucide="upload" class="w-4 h-4"></i>
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
           <span>استيراد</span>
           <input type="file" id="inputImportJson" accept=".json" class="hidden" />
         </label>
@@ -109,128 +144,132 @@
   </header>
 
   <!-- المحتوى الرئيسي -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-5 flex-1">
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-3.5 space-y-4 flex-1">
 
-    <!-- بطاقات المؤشرات الرئيسية وشريط التنقل السريع المثبتة أعلى الصفحة (Sticky) -->
-    <section id="stickyKpiBar" class="sticky top-[60px] z-20 bg-slate-50/95 backdrop-blur-md pt-2 pb-1.5 -mx-4 px-4 sm:-mx-6 sm:px-6 border-b border-slate-200/80 shadow-xs space-y-2">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-        <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 shadow-2xs">
-          <div class="flex items-center justify-between gap-1 mb-0.5">
-            <span class="text-[11px] font-bold text-slate-500 truncate">الرصيد الختامي في ثاندر</span>
-            <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+    <!-- بطاقات المؤشرات الرئيسية وشريط التنقل السريع المثبتة أعلى الصفحة (Sticky & Compact) -->
+    <section id="stickyKpiBar" class="sticky top-[53px] z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md pt-1.5 pb-1.5 -mx-4 px-4 sm:-mx-6 sm:px-6 border-b border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5 transition-colors">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5">
+        <!-- البطاقة 1: الرصيد الختامي -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 px-2.5 py-1.5 shadow-2xs transition-colors">
+          <div class="flex items-center justify-between gap-1">
+            <span id="kpiFinalTitle" class="text-[10px] sm:text-[11px] font-extrabold text-slate-600 dark:text-slate-300 truncate">الرصيد الختامي في ثاندر</span>
+            <span class="w-5 h-5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <i data-lucide="wallet" class="w-3 h-3"></i>
             </span>
           </div>
-          <div id="kpiFinalBalance" class="text-sm sm:text-lg font-black text-slate-900 tracking-tight leading-tight" dir="ltr">0 ج.م</div>
-          <p id="kpiFinalBalanceSub" class="hidden sm:block text-[10px] font-semibold text-slate-500 mt-0.5 truncate">بعد سداد كافة الالتزامات</p>
+          <div id="kpiFinalBalance" class="text-xs sm:text-base font-black text-slate-900 dark:text-white tracking-tight leading-snug" dir="ltr">0 ج.م</div>
+          <p id="kpiFinalBalanceSub" class="text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">بعد سداد كافة الالتزامات</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 shadow-2xs">
-          <div class="flex items-center justify-between gap-1 mb-0.5">
-            <span class="text-[11px] font-bold text-slate-500 truncate">أدنى رصيد (نقطة الأمان)</span>
-            <span id="kpiMinBalanceIcon" class="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        <!-- البطاقة 2: أدنى رصيد -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 px-2.5 py-1.5 shadow-2xs transition-colors">
+          <div class="flex items-center justify-between gap-1">
+            <span id="kpiMinTitle" class="text-[10px] sm:text-[11px] font-extrabold text-slate-600 dark:text-slate-300 truncate">أدنى رصيد (نقطة الأمان)</span>
+            <span id="kpiMinBalanceIcon" class="w-5 h-5 rounded-md bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-3 h-3"></i>
             </span>
           </div>
-          <div id="kpiMinBalance" class="text-sm sm:text-lg font-black text-slate-900 tracking-tight leading-tight" dir="ltr">0 ج.م</div>
-          <p id="kpiMinBalanceSub" class="text-[10px] font-semibold text-slate-500 mt-0.5 truncate">في شهر —</p>
+          <div id="kpiMinBalance" class="text-xs sm:text-base font-black text-slate-900 dark:text-white tracking-tight leading-snug" dir="ltr">0 ج.م</div>
+          <p id="kpiMinBalanceSub" class="text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">في شهر —</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 shadow-2xs">
-          <div class="flex items-center justify-between gap-1 mb-0.5">
-            <span class="text-[11px] font-bold text-slate-500 truncate">أرباح ثاندر + الإيجار</span>
-            <span class="w-6 h-6 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
-              <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+        <!-- البطاقة 3: العوائد والتدفقات الداخلة (تتغير تفاعلياً) -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 px-2.5 py-1.5 shadow-2xs transition-colors">
+          <div class="flex items-center justify-between gap-1">
+            <span id="kpiReturnsTitle" class="text-[10px] sm:text-[11px] font-extrabold text-slate-600 dark:text-slate-300 truncate">أرباح ثاندر + الإيجار</span>
+            <span class="w-5 h-5 rounded-md bg-violet-50 dark:bg-violet-950 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+              <i data-lucide="trending-up" class="w-3 h-3"></i>
             </span>
           </div>
-          <div id="kpiTotalReturns" class="text-sm sm:text-lg font-black text-violet-700 tracking-tight leading-tight" dir="ltr">0 ج.م</div>
-          <p id="kpiTotalReturnsSub" class="hidden sm:block text-[10px] font-semibold text-slate-500 mt-0.5 truncate">عائد استثماري + إيجارات</p>
+          <div id="kpiTotalReturns" class="text-xs sm:text-base font-black text-violet-700 dark:text-violet-400 tracking-tight leading-snug" dir="ltr">0 ج.م</div>
+          <p id="kpiTotalReturnsSub" class="text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">عائد استثماري + إيجارات</p>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 shadow-2xs">
-          <div class="flex items-center justify-between gap-1 mb-0.5">
-            <span class="text-[11px] font-bold text-slate-500 truncate">إجمالي تكلفة الالتزامات</span>
-            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+        <!-- البطاقة 4: الالتزامات الخارجة (تتغير تفاعلياً) -->
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 px-2.5 py-1.5 shadow-2xs transition-colors">
+          <div class="flex items-center justify-between gap-1">
+            <span id="kpiOutflowsTitle" class="text-[10px] sm:text-[11px] font-extrabold text-slate-600 dark:text-slate-300 truncate">إجمالي تكلفة الالتزامات</span>
+            <span class="w-5 h-5 rounded-md bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <i data-lucide="building-2" class="w-3 h-3"></i>
             </span>
           </div>
-          <div id="kpiTotalOutflows" class="text-sm sm:text-lg font-black text-slate-900 tracking-tight leading-tight" dir="ltr">0 ج.م</div>
-          <p id="kpiTotalOutflowsSub" class="hidden sm:block text-[10px] font-semibold text-slate-500 mt-0.5 truncate">مقدم + أقساط + تشطيب</p>
+          <div id="kpiTotalOutflows" class="text-xs sm:text-base font-black text-slate-900 dark:text-white tracking-tight leading-snug" dir="ltr">0 ج.م</div>
+          <p id="kpiTotalOutflowsSub" class="text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">مقدم + أقساط + تشطيب</p>
         </div>
       </div>
 
       <!-- شريط تنقل أفقي مدمج للوصول السريع للأقسام -->
       <nav aria-label="التنقل السريع بين الأقسام" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5">
         <a href="#sec-scenarios" data-nav-target="sec-scenarios"
-          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
-          <i data-lucide="bookmark" class="w-3 h-3 text-amber-600"></i>
+          class="quick-nav-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="bookmark" class="w-3 h-3 text-amber-600 dark:text-amber-400"></i>
           <span>السيناريوهات</span>
         </a>
         <a href="#sec-thndr" data-nav-target="sec-thndr"
-          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
-          <i data-lucide="landmark" class="w-3 h-3 text-emerald-600"></i>
+          class="quick-nav-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="landmark" class="w-3 h-3 text-emerald-600 dark:text-emerald-400"></i>
           <span>1. ثاندر والإيداعات</span>
         </a>
         <a href="#sec-apartment" data-nav-target="sec-apartment"
-          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
-          <i data-lucide="home" class="w-3 h-3 text-sky-600"></i>
+          class="quick-nav-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="home" class="w-3 h-3 text-sky-600 dark:text-sky-400"></i>
           <span>2. الشقة</span>
         </a>
         <a href="#sec-expenses" data-nav-target="sec-expenses"
-          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
-          <i data-lucide="hammer" class="w-3 h-3 text-amber-600"></i>
+          class="quick-nav-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="hammer" class="w-3 h-3 text-amber-600 dark:text-amber-400"></i>
           <span>3. التشطيب</span>
         </a>
         <a href="#sec-car" data-nav-target="sec-car"
-          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
-          <i data-lucide="car" class="w-3 h-3 text-purple-600"></i>
+          class="quick-nav-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-purple-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="car" class="w-3 h-3 text-purple-600 dark:text-purple-400"></i>
           <span>4. السيارة</span>
         </a>
         <a href="#sec-chart" data-nav-target="sec-chart"
-          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-violet-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
-          <i data-lucide="trending-up" class="w-3 h-3 text-violet-600"></i>
+          class="quick-nav-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-violet-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="trending-up" class="w-3 h-3 text-violet-600 dark:text-violet-400"></i>
           <span>الرسم البياني</span>
         </a>
         <a href="#sec-ledger" data-nav-target="sec-ledger"
-          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
-          <i data-lucide="table-properties" class="w-3 h-3 text-indigo-600"></i>
+          class="quick-nav-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="table-properties" class="w-3 h-3 text-indigo-600 dark:text-indigo-400"></i>
           <span>الجدول</span>
         </a>
       </nav>
     </section>
 
     <!-- شريط السيناريوهات المحفوظة -->
-    <section id="sec-scenarios" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs">
+    <section id="sec-scenarios" class="section-anchor bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-xs transition-colors">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+          <span class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400 flex items-center justify-center">
             <i data-lucide="bookmark" class="w-4 h-4"></i>
           </span>
           <div>
-            <h2 class="text-sm font-extrabold text-slate-900">السيناريوهات المحفوظة والمقارنة السريعة</h2>
-            <p class="text-[11px] text-slate-500">تُحفظ تلقائياً في السحابة وتبقى محفوظة عند أي تحديث للتطبيق</p>
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">السيناريوهات المحفوظة والمقارنة السريعة</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">تُحفظ تلقائياً في السحابة وتبقى محفوظة عند أي تحديث للتطبيق</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="btnUpdateActiveScenario"
-            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition cursor-pointer">
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-extrabold transition cursor-pointer">
             <i data-lucide="save" class="w-3.5 h-3.5"></i>
             <span id="btnUpdateActiveScenarioLabel">تحديث السيناريو الحالي</span>
           </button>
 
           <div class="flex items-center gap-1.5">
             <input type="text" id="newScenarioNameInput" placeholder="اسم سيناريو جديد..."
-              class="rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-1.5 text-xs font-bold text-slate-800 outline-none w-40 sm:w-48" />
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-white outline-none w-40 sm:w-48" />
             <button type="button" id="btnSaveNewScenario"
-              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer">
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-extrabold transition cursor-pointer">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>حفظ</span>
             </button>
           </div>
 
           <button type="button" id="btnRestoreDefaultScenarios"
-            class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer"
+            class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold transition cursor-pointer"
             title="استعادة السيناريوهات الافتراضية">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span>استعادة الافتراضي</span>
@@ -248,15 +287,15 @@
       <div class="lg:col-span-5 space-y-5">
 
         <!-- بطاقة 1: محفظة ثاندر كلاودز والإيداعات المقطوعة -->
-        <div id="sec-thndr" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div id="sec-thndr" class="section-anchor bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-4 transition-colors">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                 <i data-lucide="landmark" class="w-4 h-4"></i>
               </div>
               <div>
-                <h2 class="text-sm font-black text-slate-900">1. محفظة ثاندر كلاودز والتدفقات</h2>
-                <p class="text-[11px] text-slate-500">رأس المال، الإيداعات المقطوعة، ومعدل العائد السنوي</p>
+                <h2 class="text-sm font-black text-slate-900 dark:text-white">1. محفظة ثاندر كلاودز والتدفقات</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">رأس المال، الإيداعات المقطوعة، ومعدل العائد السنوي</p>
               </div>
             </div>
           </div>
@@ -265,7 +304,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <div class="flex items-center justify-between gap-1 mb-1">
-                <label for="initialCapital" class="text-xs font-bold text-slate-700">رأس المال في ثاندر</label>
+                <label for="initialCapital" class="text-xs font-bold text-slate-700 dark:text-slate-300">رأس المال في ثاندر</label>
                 <button type="button" id="badgeInitialCapitalMode"
                   class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
                   title="اضغط للعودة للحساب التلقائي من الإيداعات">
@@ -274,25 +313,25 @@
               </div>
               <div class="relative flex items-center">
                 <input type="text" id="initialCapital" inputmode="numeric" data-money="true" data-step="50000"
-                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none transition text-left" dir="ltr" />
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 dark:text-white outline-none transition text-left" dir="ltr" />
                 <div class="absolute left-2 flex flex-col gap-0.5">
-                  <button type="button" data-step-target="initialCapital" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▲</button>
-                  <button type="button" data-step-target="initialCapital" data-step-dir="-1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▼</button>
+                  <button type="button" data-step-target="initialCapital" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▲</button>
+                  <button type="button" data-step-target="initialCapital" data-step-dir="-1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▼</button>
                 </div>
               </div>
             </div>
 
             <div>
               <div class="flex items-center justify-between gap-1 mb-1">
-                <label for="annualRate" class="text-xs font-bold text-slate-700">العائد السنوي الصافي (%)</label>
+                <label for="annualRate" class="text-xs font-bold text-slate-700 dark:text-slate-300">العائد السنوي الصافي (%)</label>
                 <span class="text-[10px] font-bold text-slate-400">سنوي</span>
               </div>
               <div class="relative flex items-center">
                 <input type="text" id="annualRate" inputmode="decimal" data-decimal="true" data-step="0.25"
-                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-emerald-700 outline-none transition text-left" dir="ltr" />
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-emerald-700 dark:text-emerald-400 outline-none transition text-left" dir="ltr" />
                 <div class="absolute left-2 flex flex-col gap-0.5">
-                  <button type="button" data-step-target="annualRate" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▲</button>
-                  <button type="button" data-step-target="annualRate" data-step-dir="-1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▼</button>
+                  <button type="button" data-step-target="annualRate" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▲</button>
+                  <button type="button" data-step-target="annualRate" data-step-dir="-1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▼</button>
                 </div>
               </div>
             </div>
@@ -302,7 +341,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <div class="flex items-center justify-between gap-1 mb-1">
-                <label for="currentCycleProfitInput" class="text-xs font-bold text-slate-700">ربح الدورة الحالية</label>
+                <label for="currentCycleProfitInput" class="text-xs font-bold text-slate-700 dark:text-slate-300">ربح الدورة الحالية</label>
                 <button type="button" id="badgeCycle0ProfitMode"
                   class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer"
                   title="اضغط لإعادة الربح للحساب التلقائي">
@@ -311,18 +350,18 @@
               </div>
               <div class="relative flex items-center">
                 <input type="text" id="currentCycleProfitInput" inputmode="numeric" data-money="true" data-step="1000"
-                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3 py-2 text-xs font-extrabold text-emerald-800 outline-none transition text-left" dir="ltr" />
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3 py-2 text-xs font-extrabold text-emerald-800 dark:text-emerald-400 outline-none transition text-left" dir="ltr" />
                 <div class="absolute left-2 flex flex-col gap-0.5">
-                  <button type="button" data-step-target="currentCycleProfitInput" data-step-dir="1" class="w-6 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                  <button type="button" data-step-target="currentCycleProfitInput" data-step-dir="-1" class="w-6 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                  <button type="button" data-step-target="currentCycleProfitInput" data-step-dir="1" class="w-6 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                  <button type="button" data-step-target="currentCycleProfitInput" data-step-dir="-1" class="w-6 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                 </div>
               </div>
             </div>
 
             <div>
-              <label for="transferType" class="block text-xs font-bold text-slate-700 mb-1">آلية سحب الأرباح / السيولة</label>
+              <label for="transferType" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">آلية سحب الأرباح / السيولة</label>
               <select id="transferType"
-                class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 px-3 py-2 text-xs font-bold text-slate-800 outline-none">
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none">
                 <option value="reinvest">إعادة استثمار تلقائي في ثاندر</option>
                 <option value="bank">تحويل بنكي دوري (يوم العائد)</option>
                 <option value="instant">سحب فوري عند الاستحقاق</option>
@@ -332,42 +371,42 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label for="startDate" class="block text-xs font-bold text-slate-700 mb-1">بداية المحاكاة</label>
+              <label for="startDate" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">بداية المحاكاة</label>
               <input type="date" id="startDate"
-                class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2 text-xs font-bold text-slate-800 outline-none" />
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none" />
             </div>
 
             <div>
-              <label for="horizonYears" class="block text-xs font-bold text-slate-700 mb-1">مدة المحاكاة (سنوات)</label>
+              <label for="horizonYears" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">مدة المحاكاة (سنوات)</label>
               <div class="relative flex items-center">
                 <input type="text" id="horizonYears" inputmode="decimal" data-quarter="true" data-step="0.25"
-                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                 <div class="absolute left-1.5 flex flex-col gap-0.5">
-                  <button type="button" data-step-target="horizonYears" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                  <button type="button" data-step-target="horizonYears" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                  <button type="button" data-step-target="horizonYears" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                  <button type="button" data-step-target="horizonYears" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                 </div>
               </div>
             </div>
 
             <div>
-              <label for="payoutDay" class="block text-xs font-bold text-slate-700 mb-1">يوم نزول العائد</label>
+              <label for="payoutDay" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">يوم نزول العائد</label>
               <div class="relative flex items-center">
                 <input type="text" id="payoutDay" inputmode="numeric" data-int="true" data-min="1" data-max="28" data-step="1"
-                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                 <div class="absolute left-1.5 flex flex-col gap-0.5">
-                  <button type="button" data-step-target="payoutDay" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                  <button type="button" data-step-target="payoutDay" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                  <button type="button" data-step-target="payoutDay" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                  <button type="button" data-step-target="payoutDay" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- قسم الإيداعات المقطوعة (Lump-sum Deposits) -->
-          <div class="bg-emerald-50/50 rounded-xl p-3 border border-emerald-200/70 space-y-2.5">
+          <div class="bg-emerald-50/50 dark:bg-emerald-950/30 rounded-xl p-3 border border-emerald-200/70 dark:border-emerald-800/60 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h3 class="text-xs font-extrabold text-emerald-950">إيداعات مقطوعة إضافية (Lump-Sum)</h3>
-                <p class="text-[10px] text-emerald-800/80">تُضاف لرصيد ثاندر في تاريخها (أو تُجمع لرأس المال التلقائي إذا كانت في البداية)</p>
+                <h3 class="text-xs font-extrabold text-emerald-950 dark:text-emerald-300">إيداعات مقطوعة إضافية (Lump-Sum)</h3>
+                <p class="text-[10px] text-emerald-800/80 dark:text-emerald-400/80">تُضاف لرصيد ثاندر في تاريخها (أو تُجمع لرأس المال التلقائي إذا كانت في البداية)</p>
               </div>
               <button type="button" id="btnAddLumpDeposit"
                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition cursor-pointer shrink-0">
@@ -379,65 +418,65 @@
           </div>
 
           <!-- المدخرات الدورية والإيجار -->
-          <div class="pt-2 border-t border-slate-100 space-y-3">
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="monthlySavings" class="block text-xs font-bold text-slate-700 mb-1">ادخار شهري إضافي (ج.م)</label>
+                <label for="monthlySavings" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ادخار شهري إضافي (ج.م)</label>
                 <div class="relative flex items-center">
                   <input type="text" id="monthlySavings" inputmode="numeric" data-money="true" data-step="1000"
-                    class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                   <div class="absolute left-1.5 flex flex-col gap-0.5">
-                    <button type="button" data-step-target="monthlySavings" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                    <button type="button" data-step-target="monthlySavings" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                    <button type="button" data-step-target="monthlySavings" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                    <button type="button" data-step-target="monthlySavings" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                   </div>
                 </div>
               </div>
               <div>
-                <label for="annualBonus" class="block text-xs font-bold text-slate-700 mb-1">حافز / ادخار سنوي (ج.م)</label>
+                <label for="annualBonus" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">حافز / ادخار سنوي (ج.م)</label>
                 <div class="relative flex items-center">
                   <input type="text" id="annualBonus" inputmode="numeric" data-money="true" data-step="10000"
-                    class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                   <div class="absolute left-1.5 flex flex-col gap-0.5">
-                    <button type="button" data-step-target="annualBonus" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                    <button type="button" data-step-target="annualBonus" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                    <button type="button" data-step-target="annualBonus" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                    <button type="button" data-step-target="annualBonus" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- إيجار الشقة المتوقع -->
-            <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-200/70 space-y-2.5">
+            <div class="bg-slate-50/80 dark:bg-slate-800/70 rounded-xl p-3 border border-slate-200/70 dark:border-slate-700/80 space-y-2.5">
               <div class="flex items-center justify-between">
-                <label for="rentalEnabled" class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
+                <label for="rentalEnabled" class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer">
                   <input type="checkbox" id="rentalEnabled" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
                   <span>احتساب عائد إيجار شهري للشقة</span>
                 </label>
               </div>
               <div id="rentalFieldsWrapper" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label for="rentalMonthlyAmount" class="block text-[11px] font-bold text-slate-600 mb-1">الإيجار الشهري</label>
+                  <label for="rentalMonthlyAmount" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">الإيجار الشهري</label>
                   <div class="relative flex items-center">
                     <input type="text" id="rentalMonthlyAmount" inputmode="numeric" data-money="true" data-step="1000"
-                      class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                     <div class="absolute left-1 flex flex-col gap-0.5">
-                      <button type="button" data-step-target="rentalMonthlyAmount" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
-                      <button type="button" data-step-target="rentalMonthlyAmount" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+                      <button type="button" data-step-target="rentalMonthlyAmount" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▲</button>
+                      <button type="button" data-step-target="rentalMonthlyAmount" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▼</button>
                     </div>
                   </div>
                 </div>
                 <div>
-                  <label for="rentalStartDate" class="block text-[11px] font-bold text-slate-600 mb-1">بداية الإيجار</label>
+                  <label for="rentalStartDate" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">بداية الإيجار</label>
                   <input type="date" id="rentalStartDate"
-                    class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold text-slate-800 outline-none" />
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none" />
                 </div>
                 <div>
-                  <label for="rentalAnnualIncreasePercent" class="block text-[11px] font-bold text-slate-600 mb-1">زيادة سنوية (%)</label>
+                  <label for="rentalAnnualIncreasePercent" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">زيادة سنوية (%)</label>
                   <div class="relative flex items-center">
                     <input type="text" id="rentalAnnualIncreasePercent" inputmode="decimal" data-decimal="true" data-step="1"
-                      class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                     <div class="absolute left-1 flex flex-col gap-0.5">
-                      <button type="button" data-step-target="rentalAnnualIncreasePercent" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
-                      <button type="button" data-step-target="rentalAnnualIncreasePercent" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+                      <button type="button" data-step-target="rentalAnnualIncreasePercent" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▲</button>
+                      <button type="button" data-step-target="rentalAnnualIncreasePercent" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▼</button>
                     </div>
                   </div>
                 </div>
@@ -447,24 +486,24 @@
         </div>
 
         <!-- بطاقة 2: خطة سداد الشقة -->
-        <div id="sec-apartment" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div id="sec-apartment" class="section-anchor bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-4 transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 flex items-center justify-center">
                 <i data-lucide="home" class="w-4 h-4"></i>
               </div>
               <div>
-                <h2 class="text-sm font-black text-slate-900">2. خطة سداد الشقة</h2>
-                <p class="text-[11px] text-slate-500">المقدم ونسبته والأقساط ودفعات الاستلام</p>
+                <h2 class="text-sm font-black text-slate-900 dark:text-white">2. خطة سداد الشقة</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">المقدم ونسبته والأقساط ودفعات الاستلام</p>
               </div>
             </div>
 
             <div class="flex items-center gap-2">
               <button type="button" id="btnZeroAptFields"
-                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-[11px] font-bold transition cursor-pointer">
+                class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400 text-[11px] font-bold transition cursor-pointer">
                 تصفير الشقة
               </button>
-              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
                 <input type="checkbox" id="aptEnabled" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" checked />
                 <span>تفعيل</span>
               </label>
@@ -473,13 +512,13 @@
 
           <div id="aptSectionBody" class="space-y-4">
             <!-- اختيار تقسيط أو كاش -->
-            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
               <button type="button" id="btnModeInstallment"
-                class="py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-slate-900 shadow-xs">
+                class="py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs">
                 تقسيط + مقدم
               </button>
               <button type="button" id="btnModeCash"
-                class="py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                class="py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
                 شراء كاش بالكامل
               </button>
             </div>
@@ -489,90 +528,90 @@
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <div class="sm:col-span-5">
                   <div class="flex items-center justify-between gap-1 mb-1">
-                    <label for="downPayment" class="text-xs font-bold text-slate-700">المقدم والأوفر</label>
+                    <label for="downPayment" class="text-xs font-bold text-slate-700 dark:text-slate-300">المقدم والأوفر</label>
                     <span class="text-[10px] font-bold text-slate-400">كاش فوري</span>
                   </div>
                   <div class="relative flex items-center">
                     <input type="text" id="downPayment" inputmode="numeric" data-money="true" data-step="25000"
-                      class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none transition text-left" dir="ltr" />
+                      class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 dark:text-white outline-none transition text-left" dir="ltr" />
                     <div class="absolute left-2 flex flex-col gap-0.5">
-                      <button type="button" data-step-target="downPayment" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▲</button>
-                      <button type="button" data-step-target="downPayment" data-step-dir="-1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▼</button>
+                      <button type="button" data-step-target="downPayment" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▲</button>
+                      <button type="button" data-step-target="downPayment" data-step-dir="-1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▼</button>
                     </div>
                   </div>
                 </div>
 
                 <div class="sm:col-span-3">
                   <div class="flex items-center justify-between gap-1 mb-1">
-                    <label for="downPaymentPercent" class="text-xs font-bold text-slate-700">نسبة المقدم</label>
-                    <span class="text-[10px] font-bold text-emerald-700">%</span>
+                    <label for="downPaymentPercent" class="text-xs font-bold text-slate-700 dark:text-slate-300">نسبة المقدم</label>
+                    <span class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">%</span>
                   </div>
                   <div class="relative flex items-center">
                     <input type="text" id="downPaymentPercent" inputmode="decimal" data-decimal="true" data-step="1"
-                      class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2.5 text-sm font-extrabold text-emerald-900 outline-none transition text-left" dir="ltr" />
+                      class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2.5 text-sm font-extrabold text-emerald-900 dark:text-emerald-400 outline-none transition text-left" dir="ltr" />
                     <div class="absolute left-1.5 flex flex-col gap-0.5">
-                      <button type="button" data-step-target="downPaymentPercent" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▲</button>
-                      <button type="button" data-step-target="downPaymentPercent" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▼</button>
+                      <button type="button" data-step-target="downPaymentPercent" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▲</button>
+                      <button type="button" data-step-target="downPaymentPercent" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▼</button>
                     </div>
                   </div>
                 </div>
 
                 <div class="sm:col-span-4">
                   <div class="flex items-center justify-between gap-1 mb-1">
-                    <label for="deliveryMaintenance" class="text-xs font-bold text-slate-700">استلام وصيانة</label>
+                    <label for="deliveryMaintenance" class="text-xs font-bold text-slate-700 dark:text-slate-300">استلام وصيانة</label>
                   </div>
                   <div class="relative flex items-center">
                     <input type="text" id="deliveryMaintenance" inputmode="numeric" data-money="true" data-step="10000"
-                      class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none transition text-left" dir="ltr" />
+                      class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-12 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 dark:text-white outline-none transition text-left" dir="ltr" />
                     <div class="absolute left-2 flex flex-col gap-0.5">
-                      <button type="button" data-step-target="deliveryMaintenance" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▲</button>
-                      <button type="button" data-step-target="deliveryMaintenance" data-step-dir="-1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[10px] leading-none">▼</button>
+                      <button type="button" data-step-target="deliveryMaintenance" data-step-dir="1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▲</button>
+                      <button type="button" data-step-target="deliveryMaintenance" data-step-dir="-1" class="w-6 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▼</button>
                     </div>
                   </div>
                 </div>
               </div>
-              <p id="aptDownPaymentRatioHint" class="text-[11px] font-bold text-emerald-800 -mt-2"></p>
+              <p id="aptDownPaymentRatioHint" class="text-[11px] font-bold text-emerald-800 dark:text-emerald-400 -mt-2"></p>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label for="downPaymentDate" class="block text-xs font-bold text-slate-700 mb-1">تاريخ دفع المقدم والأوفر</label>
+                  <label for="downPaymentDate" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">تاريخ دفع المقدم والأوفر</label>
                   <input type="date" id="downPaymentDate"
-                    class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2 text-xs font-bold text-slate-800 outline-none" />
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none" />
                 </div>
                 <div>
-                  <label for="deliveryDate" class="block text-xs font-bold text-slate-700 mb-1">تاريخ الاستلام والصيانة</label>
+                  <label for="deliveryDate" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">تاريخ الاستلام والصيانة</label>
                   <input type="date" id="deliveryDate"
-                    class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2 text-xs font-bold text-slate-800 outline-none" />
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none" />
                 </div>
               </div>
 
               <!-- تفاصيل الأقساط الدورية -->
-              <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-200/70 space-y-3">
+              <div class="bg-slate-50/80 dark:bg-slate-800/70 rounded-xl p-3 border border-slate-200/70 dark:border-slate-700/80 space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold text-slate-800">الأقساط الدورية للشقة</span>
-                  <span id="aptTotalInstSummaryBadge" class="text-[11px] font-extrabold text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">إجمالي الأقساط: 0 ج.م</span>
+                  <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100">الأقساط الدورية للشقة</span>
+                  <span id="aptTotalInstSummaryBadge" class="text-[11px] font-extrabold text-sky-800 dark:text-sky-300 bg-sky-100 dark:bg-sky-950 px-2 py-0.5 rounded-full">إجمالي الأقساط: 0 ج.م</span>
                 </div>
 
                 <!-- إجمالي الأقساط المتبقية + قيمة القسط الواحد (مع شارة تلقائي / يدوي) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <div class="flex items-center justify-between gap-1 mb-1">
-                      <label for="totalRemainingInst" class="text-[11px] font-bold text-slate-700">إجمالي الأقساط المتبقية</label>
+                      <label for="totalRemainingInst" class="text-[11px] font-bold text-slate-700 dark:text-slate-300">إجمالي الأقساط المتبقية</label>
                       <span id="badgeTotalRemainingInstMode" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">تلقائي</span>
                     </div>
                     <div class="relative flex items-center">
                       <input type="text" id="totalRemainingInst" inputmode="numeric" data-money="true" data-step="25000"
-                        class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                       <div class="absolute left-1.5 flex flex-col gap-0.5">
-                        <button type="button" data-step-target="totalRemainingInst" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                        <button type="button" data-step-target="totalRemainingInst" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                        <button type="button" data-step-target="totalRemainingInst" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                        <button type="button" data-step-target="totalRemainingInst" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                       </div>
                     </div>
                   </div>
 
                   <div>
                     <div class="flex items-center justify-between gap-1 mb-1">
-                      <label for="instAmount" class="text-[11px] font-bold text-slate-700">قيمة القسط الواحد (ج.م)</label>
+                      <label for="instAmount" class="text-[11px] font-bold text-slate-700 dark:text-slate-300">قيمة القسط الواحد (ج.م)</label>
                       <button type="button" id="badgeInstAmountMode"
                         class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer"
                         title="اضغط للتبديل بين التلقائي واليدوي">
@@ -581,10 +620,10 @@
                     </div>
                     <div class="relative flex items-center">
                       <input type="text" id="instAmount" inputmode="numeric" data-money="true" data-step="5000"
-                        class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                       <div class="absolute left-1.5 flex flex-col gap-0.5">
-                        <button type="button" data-step-target="instAmount" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                        <button type="button" data-step-target="instAmount" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                        <button type="button" data-step-target="instAmount" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                        <button type="button" data-step-target="instAmount" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                       </div>
                     </div>
                   </div>
@@ -592,9 +631,9 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label for="instFrequency" class="block text-[11px] font-bold text-slate-700 mb-1">دورية السداد</label>
+                    <label for="instFrequency" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">دورية السداد</label>
                     <select id="instFrequency"
-                      class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 px-3 py-2 text-xs font-bold text-slate-800 outline-none">
+                      class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-emerald-500 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none">
                       <option value="1">شهري (كل شهر)</option>
                       <option value="2">كل شهرين (نصف ربع سنوي)</option>
                       <option value="3" selected>ربع سنوي (كل 3 شهور)</option>
@@ -604,66 +643,66 @@
                   </div>
 
                   <div>
-                    <label for="instStartDate" class="block text-[11px] font-bold text-slate-700 mb-1">تاريخ أول قسط</label>
+                    <label for="instStartDate" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">تاريخ أول قسط</label>
                     <input type="date" id="instStartDate"
-                      class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 px-2.5 py-2 text-xs font-bold text-slate-800 outline-none" />
+                      class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-emerald-500 px-2.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none" />
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label for="instCount" class="block text-[11px] font-bold text-slate-700 mb-1">عدد الأقساط</label>
+                    <label for="instCount" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">عدد الأقساط</label>
                     <div class="relative flex items-center">
                       <input type="text" id="instCount" inputmode="numeric" data-int="true" data-min="0" data-max="360" data-step="1"
-                        class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                       <div class="absolute left-1.5 flex flex-col gap-0.5">
-                        <button type="button" data-step-target="instCount" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                        <button type="button" data-step-target="instCount" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                        <button type="button" data-step-target="instCount" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                        <button type="button" data-step-target="instCount" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label for="instYears" class="block text-[11px] font-bold text-slate-700 mb-1">مدة التقسيط (سنوات)</label>
+                    <label for="instYears" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">مدة التقسيط (سنوات)</label>
                     <div class="relative flex items-center">
                       <input type="text" id="instYears" inputmode="decimal" data-decimal="true" data-step="0.5"
-                        class="w-full rounded-xl border border-slate-300 bg-white focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                        class="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 focus:border-emerald-500 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                       <div class="absolute left-1.5 flex flex-col gap-0.5">
-                        <button type="button" data-step-target="instYears" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                        <button type="button" data-step-target="instYears" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                        <button type="button" data-step-target="instYears" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                        <button type="button" data-step-target="instYears" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <!-- دفعات سنوية إضافية -->
-                <div class="pt-2 border-t border-slate-200/70 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/80 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label for="annualBulletAmount" class="block text-[11px] font-bold text-slate-600 mb-1">قيمة الدفعة السنوية</label>
+                    <label for="annualBulletAmount" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">قيمة الدفعة السنوية</label>
                     <div class="relative flex items-center">
                       <input type="text" id="annualBulletAmount" inputmode="numeric" data-money="true" data-step="10000"
-                        class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                        class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                       <div class="absolute left-1 flex flex-col gap-0.5">
-                        <button type="button" data-step-target="annualBulletAmount" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
-                        <button type="button" data-step-target="annualBulletAmount" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+                        <button type="button" data-step-target="annualBulletAmount" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▲</button>
+                        <button type="button" data-step-target="annualBulletAmount" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▼</button>
                       </div>
                     </div>
                   </div>
                   <div>
-                    <label for="annualBulletCount" class="block text-[11px] font-bold text-slate-600 mb-1">عدد السنوية</label>
+                    <label for="annualBulletCount" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">عدد السنوية</label>
                     <div class="relative flex items-center">
                       <input type="text" id="annualBulletCount" inputmode="numeric" data-int="true" data-min="0" data-max="20" data-step="1"
-                        class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                        class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                       <div class="absolute left-1 flex flex-col gap-0.5">
-                        <button type="button" data-step-target="annualBulletCount" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
-                        <button type="button" data-step-target="annualBulletCount" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+                        <button type="button" data-step-target="annualBulletCount" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▲</button>
+                        <button type="button" data-step-target="annualBulletCount" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▼</button>
                       </div>
                     </div>
                   </div>
                   <div>
-                    <label for="annualBulletStartDate" class="block text-[11px] font-bold text-slate-600 mb-1">أول دفعة سنوية</label>
+                    <label for="annualBulletStartDate" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">أول دفعة سنوية</label>
                     <input type="date" id="annualBulletStartDate"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold text-slate-800 outline-none" />
+                      class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none" />
                   </div>
                 </div>
               </div>
@@ -673,52 +712,52 @@
             <div id="cashFieldsWrapper" class="hidden space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label for="cashTotalPrice" class="block text-xs font-bold text-slate-700 mb-1">إجمالي سعر الشقة كاش (ج.م)</label>
+                  <label for="cashTotalPrice" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">إجمالي سعر الشقة كاش (ج.م)</label>
                   <div class="relative flex items-center">
                     <input type="text" id="cashTotalPrice" inputmode="numeric" data-money="true" data-step="50000"
-                      class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 pl-11 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 pl-11 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                     <div class="absolute left-1.5 flex flex-col gap-0.5">
-                      <button type="button" data-step-target="cashTotalPrice" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                      <button type="button" data-step-target="cashTotalPrice" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                      <button type="button" data-step-target="cashTotalPrice" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                      <button type="button" data-step-target="cashTotalPrice" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                     </div>
                   </div>
                 </div>
                 <div>
-                  <label for="cashMaintenanceFees" class="block text-xs font-bold text-slate-700 mb-1">مصاريف الصيانة والاستلام</label>
+                  <label for="cashMaintenanceFees" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">مصاريف الصيانة والاستلام</label>
                   <div class="relative flex items-center">
                     <input type="text" id="cashMaintenanceFees" inputmode="numeric" data-money="true" data-step="10000"
-                      class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 pl-11 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                      class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 pl-11 pr-3.5 py-2.5 text-sm font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                     <div class="absolute left-1.5 flex flex-col gap-0.5">
-                      <button type="button" data-step-target="cashMaintenanceFees" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▲</button>
-                      <button type="button" data-step-target="cashMaintenanceFees" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[9px] leading-none">▼</button>
+                      <button type="button" data-step-target="cashMaintenanceFees" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                      <button type="button" data-step-target="cashMaintenanceFees" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                     </div>
                   </div>
                 </div>
               </div>
               <div>
-                <label for="cashPaymentDate" class="block text-xs font-bold text-slate-700 mb-1">تاريخ السداد الكاش</label>
+                <label for="cashPaymentDate" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">تاريخ السداد الكاش</label>
                 <input type="date" id="cashPaymentDate"
-                  class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 px-3 py-2 text-xs font-bold text-slate-800 outline-none" />
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none" />
               </div>
             </div>
           </div>
         </div>
 
         <!-- بطاقة 3: مصاريف التشطيب والدفعات المخصصة -->
-        <div id="sec-expenses" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div id="sec-expenses" class="section-anchor bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3 transition-colors">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                 <i data-lucide="hammer" class="w-4 h-4"></i>
               </div>
               <div>
-                <h2 class="text-sm font-black text-slate-900">3. مصاريف التشطيب والدفعات المخصصة</h2>
-                <p class="text-[11px] text-slate-500">أضف مراحل التشطيب، العدادات، الجراج، أو أي مصروف مستقبلي</p>
+                <h2 class="text-sm font-black text-slate-900 dark:text-white">3. مصاريف التشطيب والدفعات المخصصة</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">أضف مراحل التشطيب، العدادات، الجراج، أو أي مصروف مستقبلي</p>
               </div>
             </div>
 
             <button type="button" id="btnAddCustomExpense"
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition cursor-pointer">
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-extrabold transition cursor-pointer">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>إضافة بند</span>
             </button>
@@ -728,19 +767,19 @@
         </div>
 
         <!-- بطاقة 4: خطة تمويل السيارة (اختياري) -->
-        <div id="sec-car" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div id="sec-car" class="section-anchor bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3 transition-colors">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-400 flex items-center justify-center">
                 <i data-lucide="car" class="w-4 h-4"></i>
               </div>
               <div>
-                <h2 class="text-sm font-black text-slate-900">4. تمويل شراء سيارة (اختياري)</h2>
-                <p class="text-[11px] text-slate-500">اختبر تأثير مقدم وأقساط سيارة بجانب التزامات الشقة</p>
+                <h2 class="text-sm font-black text-slate-900 dark:text-white">4. تمويل شراء سيارة (اختياري)</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">اختبر تأثير مقدم وأقساط سيارة بجانب التزامات الشقة</p>
               </div>
             </div>
 
-            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
               <input type="checkbox" id="carEnabled" class="w-4 h-4 rounded text-purple-600 focus:ring-purple-500" />
               <span>تفعيل</span>
             </label>
@@ -749,24 +788,24 @@
           <div id="carSectionBody" class="hidden space-y-3 pt-1">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="carPrice" class="block text-[11px] font-bold text-slate-700 mb-1">سعر السيارة (ج.م)</label>
+                <label for="carPrice" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">سعر السيارة (ج.م)</label>
                 <div class="relative flex items-center">
                   <input type="text" id="carPrice" inputmode="numeric" data-money="true" data-step="25000"
-                    class="w-full rounded-xl border border-slate-300 bg-white pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                   <div class="absolute left-1.5 flex flex-col gap-0.5">
-                    <button type="button" data-step-target="carPrice" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[9px] leading-none">▲</button>
-                    <button type="button" data-step-target="carPrice" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[9px] leading-none">▼</button>
+                    <button type="button" data-step-target="carPrice" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                    <button type="button" data-step-target="carPrice" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                   </div>
                 </div>
               </div>
               <div>
-                <label for="carAdminFees" class="block text-[11px] font-bold text-slate-700 mb-1">مصاريف إدارية وتأمين</label>
+                <label for="carAdminFees" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">مصاريف إدارية وتأمين</label>
                 <div class="relative flex items-center">
                   <input type="text" id="carAdminFees" inputmode="numeric" data-money="true" data-step="5000"
-                    class="w-full rounded-xl border border-slate-300 bg-white pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-11 pr-3 py-2 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                   <div class="absolute left-1.5 flex flex-col gap-0.5">
-                    <button type="button" data-step-target="carAdminFees" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[9px] leading-none">▲</button>
-                    <button type="button" data-step-target="carAdminFees" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[9px] leading-none">▼</button>
+                    <button type="button" data-step-target="carAdminFees" data-step-dir="1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▲</button>
+                    <button type="button" data-step-target="carAdminFees" data-step-dir="-1" class="w-5 h-3.5 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[9px] leading-none">▼</button>
                   </div>
                 </div>
               </div>
@@ -774,32 +813,32 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label for="carDownPaymentPercent" class="block text-[11px] font-bold text-slate-700 mb-1">نسبة المقدم (%)</label>
+                <label for="carDownPaymentPercent" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">نسبة المقدم (%)</label>
                 <div class="relative flex items-center">
                   <input type="text" id="carDownPaymentPercent" inputmode="decimal" data-decimal="true" data-step="5"
-                    class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-purple-800 outline-none text-left" dir="ltr" />
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-2 py-1.5 text-xs font-extrabold text-purple-800 dark:text-purple-400 outline-none text-left" dir="ltr" />
                   <div class="absolute left-1 flex flex-col gap-0.5">
-                    <button type="button" data-step-target="carDownPaymentPercent" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▲</button>
-                    <button type="button" data-step-target="carDownPaymentPercent" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▼</button>
+                    <button type="button" data-step-target="carDownPaymentPercent" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▲</button>
+                    <button type="button" data-step-target="carDownPaymentPercent" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▼</button>
                   </div>
                 </div>
               </div>
               <div>
                 <div class="flex items-center justify-between gap-1 mb-1">
-                  <label for="carDownPaymentAmount" class="text-[11px] font-bold text-slate-700">قيمة المقدم</label>
-                  <span class="text-[9px] font-bold text-purple-700">مترابط</span>
+                  <label for="carDownPaymentAmount" class="text-[11px] font-bold text-slate-700 dark:text-slate-300">قيمة المقدم</label>
+                  <span class="text-[9px] font-bold text-purple-700 dark:text-purple-400">مترابط</span>
                 </div>
                 <input type="text" id="carDownPaymentAmount" inputmode="numeric" data-money="true" data-step="10000"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
               </div>
               <div>
-                <label for="carFlatInterestRate" class="block text-[11px] font-bold text-slate-700 mb-1">الفائدة السنوية (%)</label>
+                <label for="carFlatInterestRate" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">الفائدة السنوية (%)</label>
                 <div class="relative flex items-center">
                   <input type="text" id="carFlatInterestRate" inputmode="decimal" data-decimal="true" data-step="0.5"
-                    class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                   <div class="absolute left-1 flex flex-col gap-0.5">
-                    <button type="button" data-step-target="carFlatInterestRate" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▲</button>
-                    <button type="button" data-step-target="carFlatInterestRate" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▼</button>
+                    <button type="button" data-step-target="carFlatInterestRate" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▲</button>
+                    <button type="button" data-step-target="carFlatInterestRate" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▼</button>
                   </div>
                 </div>
               </div>
@@ -808,27 +847,27 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
                 <div class="flex items-center justify-between gap-1 mb-1">
-                  <label for="carInstallmentAmount" class="text-[11px] font-bold text-slate-700">القسط الشهري</label>
-                  <span class="text-[9px] font-bold text-purple-700">تلقائي</span>
+                  <label for="carInstallmentAmount" class="text-[11px] font-bold text-slate-700 dark:text-slate-300">القسط الشهري</label>
+                  <span class="text-[9px] font-bold text-purple-700 dark:text-purple-400">تلقائي</span>
                 </div>
                 <input type="text" id="carInstallmentAmount" inputmode="numeric" data-money="true" data-step="1000"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                  class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
               </div>
               <div>
-                <label for="carYears" class="block text-[11px] font-bold text-slate-700 mb-1">المدة (سنوات)</label>
+                <label for="carYears" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">المدة (سنوات)</label>
                 <div class="relative flex items-center">
                   <input type="text" id="carYears" inputmode="decimal" data-decimal="true" data-step="1"
-                    class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 outline-none text-left" dir="ltr" />
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-2 py-1.5 text-xs font-extrabold text-slate-900 dark:text-white outline-none text-left" dir="ltr" />
                   <div class="absolute left-1 flex flex-col gap-0.5">
-                    <button type="button" data-step-target="carYears" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▲</button>
-                    <button type="button" data-step-target="carYears" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-purple-100 text-slate-600 text-[8px] leading-none">▼</button>
+                    <button type="button" data-step-target="carYears" data-step-dir="1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▲</button>
+                    <button type="button" data-step-target="carYears" data-step-dir="-1" class="w-5 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-purple-100 dark:hover:bg-purple-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▼</button>
                   </div>
                 </div>
               </div>
               <div>
-                <label for="carStartDate" class="block text-[11px] font-bold text-slate-700 mb-1">تاريخ الشراء</label>
+                <label for="carStartDate" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">تاريخ الشراء</label>
                 <input type="date" id="carStartDate"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold text-slate-800 outline-none" />
+                  class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none" />
               </div>
             </div>
           </div>
@@ -840,13 +879,13 @@
       <div class="lg:col-span-7 space-y-5">
 
         <!-- الرسم البياني لتطور الرصيد -->
-        <div id="sec-chart" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs">
+        <div id="sec-chart" class="section-anchor bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-xs transition-colors">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-black text-slate-900">منحنى تطور رصيد المحفظة في ثاندر كلاودز</h2>
-              <p class="text-[11px] text-slate-500">يوضح تأثير سحب المقدم والأقساط والتشطيب مقابل نمو العوائد الشهرية</p>
+              <h2 class="text-sm font-black text-slate-900 dark:text-white">منحنى تطور رصيد المحفظة في ثاندر كلاودز</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">يوضح تأثير سحب المقدم والأقساط والتشطيب مقابل نمو العوائد الشهرية</p>
             </div>
-            <span id="chartStatusBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span id="chartStatusBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
               وضع آمن ومستقر
             </span>
           </div>
@@ -856,34 +895,34 @@
         </div>
 
         <!-- جدول التدفقات النقدية التفصيلي -->
-        <div id="sec-ledger" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-3">
+        <div id="sec-ledger" class="section-anchor bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3 transition-colors">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-black text-slate-900">جدول التدفقات النقدية الشهري</h2>
-              <p class="text-[11px] text-slate-500">تفصيل حركة المحفظة شهراً بشهر طوال مدة المحاكاة</p>
+              <h2 class="text-sm font-black text-slate-900 dark:text-white">جدول التدفقات النقدية الشهري</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">تفصيل حركة المحفظة شهراً بشهر طوال مدة المحاكاة</p>
             </div>
             <div class="flex items-center gap-2">
-              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl cursor-pointer">
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl cursor-pointer">
                 <input type="checkbox" id="filterEventsOnly" class="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500" />
                 <span>إظهار شهور الحركات فقط</span>
               </label>
             </div>
           </div>
 
-          <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl max-h-[540px]">
+          <div class="overflow-x-auto custom-scrollbar border border-slate-200 dark:border-slate-800 rounded-xl max-h-[540px]">
             <table class="w-full text-right border-collapse text-xs">
-              <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10 border-b border-slate-200">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
                 <tr>
                   <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">الشهر</th>
                   <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">الرصيد الافتتاحي</th>
-                  <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-emerald-700">عائد ثاندر</th>
-                  <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-sky-700">إيداع / إيجار</th>
-                  <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-rose-700">التزامات خارجة</th>
+                  <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-emerald-700 dark:text-emerald-400">عائد ثاندر</th>
+                  <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-sky-700 dark:text-sky-400">إيداع / إيجار</th>
+                  <th class="py-2.5 px-3 font-extrabold whitespace-nowrap text-rose-700 dark:text-rose-400">التزامات خارجة</th>
                   <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">الرصيد الختامي</th>
                   <th class="py-2.5 px-3 font-extrabold">البيان / التفاصيل</th>
                 </tr>
               </thead>
-              <tbody id="ledgerTableBody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="ledgerTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
             </table>
           </div>
         </div>
@@ -1018,6 +1057,7 @@
     // =========================================================================
     function createDefaultState() {
       return {
+        darkTheme: false,
         initialCapital: 3360000,
         initialCapitalAuto: false,
         annualRate: 20,
@@ -1082,6 +1122,21 @@
 
         filterEventsOnly: false
       };
+    }
+
+    function applyDarkTheme(isDark) {
+      const root = document.documentElement;
+      root.classList.toggle('dark', Boolean(isDark));
+      const moon = document.getElementById('iconThemeMoon');
+      const sun = document.getElementById('iconThemeSun');
+      const label = document.getElementById('themeToggleLabel');
+      if (moon && sun) {
+        moon.classList.toggle('hidden', Boolean(isDark));
+        sun.classList.toggle('hidden', !isDark);
+      }
+      if (label) {
+        label.textContent = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+      }
     }
 
     function getBuiltinScenarios() {
@@ -1418,7 +1473,9 @@
 
       let balance = Math.max(0, Math.round(state.initialCapital || 0));
       let totalThndrProfit = 0;
-      let totalRentalAndSavings = 0;
+      let totalRentalIncome = 0;
+      let totalSavingsAndBonus = 0;
+      let totalLumpInflows = 0;
       let totalOutflows = 0;
       let minBalance = balance;
       let minBalanceMonth = startYm;
@@ -1466,7 +1523,9 @@
         balance = openingBalance - monthOutflowSum + thndrProfit + totalInflowExtra;
 
         totalThndrProfit += thndrProfit;
-        totalRentalAndSavings += (rentalIncome + savingsIncome + bonusIncome);
+        totalRentalIncome += rentalIncome;
+        totalSavingsAndBonus += (savingsIncome + bonusIncome);
+        totalLumpInflows += monthLumpSum;
         totalOutflows += monthOutflowSum;
 
         if (balance < minBalance) {
@@ -1502,7 +1561,10 @@
         minBalance,
         minBalanceMonth,
         totalThndrProfit,
-        totalRentalAndSavings,
+        totalRentalIncome,
+        totalSavingsAndBonus,
+        totalLumpInflows,
+        totalRentalAndSavings: totalRentalIncome + totalSavingsAndBonus,
         totalOutflows
       };
     }
@@ -1510,105 +1572,112 @@
     // =========================================================================
     // 5. تحديث الواجهة والشارات (تلقائي/يدوي) والبطاقات والجدول والرسم البياني
     // =========================================================================
+    function updateDynamicKpiHeaders(sim) {
+      // 1) البطاقة الأولى: الرصيد الختامي
+      const kpiFinalTitle = document.getElementById('kpiFinalTitle');
+      const kpiFinalSub = document.getElementById('kpiFinalBalanceSub');
+      if (kpiFinalTitle) {
+        kpiFinalTitle.textContent = `الرصيد الختامي (${appState.horizonYears || 4} سنوات)`;
+      }
+      if (kpiFinalSub) {
+        const modeMap = {
+          reinvest: 'إعادة استثمار تلقائي',
+          bank: 'تحويل بنكي دوري',
+          instant: 'سحب فوري'
+        };
+        const modeLabel = modeMap[appState.transferType] || 'إعادة استثمار';
+        kpiFinalSub.textContent = sim.totalOutflows > 0
+          ? `بعد سداد الالتزامات • ${modeLabel}`
+          : `نمو المحفظة • ${modeLabel}`;
+      }
+
+      // 2) البطاقة الثالثة: الأرباح والتدفقات الداخلة (تتغير حسب تفعيل الإيجار/الادخار/الإيداعات)
+      const kpiReturnsTitle = document.getElementById('kpiReturnsTitle');
+      const kpiReturns = document.getElementById('kpiTotalReturns');
+      const kpiReturnsSub = document.getElementById('kpiTotalReturnsSub');
+
+      const hasRental = Boolean(appState.rentalEnabled && appState.rentalMonthlyAmount > 0);
+      const hasSavings = Boolean((appState.monthlySavings || 0) > 0 || (appState.annualBonus || 0) > 0);
+      const hasLumpExtras = Boolean(!appState.initialCapitalAuto && sim.totalLumpInflows > 0);
+
+      const inflowTitleParts = ['أرباح ثاندر'];
+      if (hasRental) inflowTitleParts.push('الإيجار');
+      if (hasSavings) inflowTitleParts.push('الادخار');
+      if (hasLumpExtras) inflowTitleParts.push('الإيداعات');
+
+      if (kpiReturnsTitle) {
+        kpiReturnsTitle.textContent = inflowTitleParts.join(' + ');
+      }
+      if (kpiReturns) {
+        const totalIn = sim.totalThndrProfit + sim.totalRentalIncome + sim.totalSavingsAndBonus + sim.totalLumpInflows;
+        kpiReturns.textContent = formatEGP(totalIn);
+      }
+      if (kpiReturnsSub) {
+        const subParts = [`ثاندر: ${formatEGP(sim.totalThndrProfit)}`];
+        if (hasRental) subParts.push(`إيجار: ${formatEGP(sim.totalRentalIncome)}`);
+        if (hasSavings) subParts.push(`ادخار: ${formatEGP(sim.totalSavingsAndBonus)}`);
+        if (hasLumpExtras) subParts.push(`إيداع: ${formatEGP(sim.totalLumpInflows)}`);
+        kpiReturnsSub.textContent = subParts.length > 1 ? subParts.join(' • ') : 'عائد ثاندر فقط (الإيجار غير مفعّل)';
+      }
+
+      // 3) البطاقة الرابعة: الالتزامات الخارجة (تتغير حسب تفعيل الشقة/التشطيب/السيارة)
+      const kpiOutflowsTitle = document.getElementById('kpiOutflowsTitle');
+      const kpiOutflowsSub = document.getElementById('kpiTotalOutflowsSub');
+
+      const activeCustomExpenses = (appState.customExpenses || []).filter(e => e && (e.amount || 0) > 0);
+      const hasExpenses = activeCustomExpenses.length > 0;
+      const hasApt = Boolean(appState.aptEnabled && (
+        appState.paymentMode === 'cash'
+          ? ((appState.cashTotalPrice || 0) + (appState.cashMaintenanceFees || 0)) > 0
+          : ((appState.downPayment || 0) + (appState.deliveryMaintenance || 0) + sim.aptInfo.totalInst) > 0
+      ));
+      const hasCar = Boolean(appState.carEnabled && ((appState.carPrice || 0) > 0 || (appState.carAdminFees || 0) > 0));
+
+      const outTitleParts = [];
+      const outSubParts = [];
+
+      if (hasApt) {
+        if (appState.paymentMode === 'cash') {
+          outTitleParts.push('الشقة (كاش)');
+          outSubParts.push('سداد كاش');
+          if ((appState.cashMaintenanceFees || 0) > 0) outSubParts.push('صيانة');
+        } else {
+          outTitleParts.push('الشقة');
+          if ((appState.downPayment || 0) > 0) outSubParts.push('مقدم');
+          if (sim.aptInfo.totalInst > 0) outSubParts.push('أقساط');
+          if ((appState.deliveryMaintenance || 0) > 0) outSubParts.push('استلام');
+        }
+      }
+      if (hasExpenses) {
+        outTitleParts.push('التشطيب');
+        outSubParts.push(`تشطيب ومصاريف (${activeCustomExpenses.length})`);
+      }
+      if (hasCar) {
+        outTitleParts.push('السيارة');
+        outSubParts.push('مقدم وأقساط سيارة');
+      }
+
+      if (kpiOutflowsTitle) {
+        kpiOutflowsTitle.textContent = outTitleParts.length > 0
+          ? `تكلفة ${outTitleParts.join(' + ')}`
+          : 'الالتزامات الخارجة (لا يوجد)';
+      }
+      if (kpiOutflowsSub) {
+        kpiOutflowsSub.textContent = outSubParts.length > 0
+          ? outSubParts.join(' + ')
+          : 'لم يتم تفعيل أي التزامات حالياً';
+      }
+    }
+
     function renderSimulation() {
       const sim = computeSimulationData(appState);
       lastSimResult = sim;
-
-      // مزامنة عرض الحقول التلقائية
-      const capEl = document.getElementById('initialCapital');
-      if (capEl && appState.initialCapitalAuto && document.activeElement !== capEl) {
-        capEl.value = Math.round(appState.initialCapital || 0).toLocaleString('en-US');
-      }
-
-      const cycle0El = document.getElementById('currentCycleProfitInput');
-      if (cycle0El && document.activeElement !== cycle0El) {
-        const dispCycle0 = appState.manualCycle0Profit !== null ? appState.manualCycle0Profit : sim.computedCycle0Profit;
-        cycle0El.value = Math.round(dispCycle0 || 0).toLocaleString('en-US');
-      }
-
-      const remInstEl = document.getElementById('totalRemainingInst');
-      if (remInstEl && document.activeElement !== remInstEl) {
-        remInstEl.value = Math.round(appState.totalRemainingInst || 0).toLocaleString('en-US');
-      }
-
-      const instAmtEl = document.getElementById('instAmount');
-      if (instAmtEl && document.activeElement !== instAmtEl) {
-        instAmtEl.value = Math.round(appState.instAmount || 0).toLocaleString('en-US');
-      }
-
-      if (appState.carEnabled) {
-        const carDpEl = document.getElementById('carDownPaymentAmount');
-        if (carDpEl && document.activeElement !== carDpEl) {
-          carDpEl.value = Math.round(appState.carDownPaymentAmount || 0).toLocaleString('en-US');
-        }
-        const carInstEl = document.getElementById('carInstallmentAmount');
-        if (carInstEl && document.activeElement !== carInstEl) {
-          carInstEl.value = Math.round(appState.carInstallmentAmount || 0).toLocaleString('en-US');
-        }
-      }
-
-      // تحديث شارات "تلقائي" / "إدخال يدوي"
-      const badgeCap = document.getElementById('badgeInitialCapitalMode');
-      if (badgeCap) {
-        if (appState.initialCapitalAuto) {
-          badgeCap.textContent = 'تلقائي (من الإيداعات)';
-          badgeCap.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-pointer';
-        } else {
-          badgeCap.textContent = 'إدخال يدوي ↺';
-          badgeCap.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 hover:bg-amber-200 transition cursor-pointer';
-        }
-      }
-
-      const badgeCycle0 = document.getElementById('badgeCycle0ProfitMode');
-      if (badgeCycle0) {
-        if (appState.manualCycle0Profit === null) {
-          badgeCycle0.textContent = 'تلقائي';
-          badgeCycle0.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-pointer';
-        } else {
-          badgeCycle0.textContent = 'إدخال يدوي ↺';
-          badgeCycle0.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 hover:bg-amber-200 transition cursor-pointer';
-        }
-      }
-
-      const badgeRem = document.getElementById('badgeTotalRemainingInstMode');
-      const badgeInstAmt = document.getElementById('badgeInstAmountMode');
-      if (badgeRem && badgeInstAmt) {
-        if (appState.installmentAmountLocked) {
-          badgeInstAmt.textContent = 'إدخال يدوي';
-          badgeInstAmt.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer';
-          badgeRem.textContent = 'تلقائي';
-          badgeRem.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800';
-        } else {
-          badgeInstAmt.textContent = 'تلقائي';
-          badgeInstAmt.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 hover:bg-sky-200 transition cursor-pointer';
-          badgeRem.textContent = 'إدخال يدوي';
-          badgeRem.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
-        }
-      }
-
-      // مزامنة نسبة المقدم وتلميح إجمالي الشقة
-      syncAptPercentFromDownPayment();
-      const dpRatioHint = document.getElementById('aptDownPaymentRatioHint');
-      if (dpRatioHint) {
-        const dpVal = Math.max(0, Math.round(appState.downPayment || 0));
-        const totalBaseApt = dpVal + sim.aptInfo.totalInst;
-        if (appState.aptEnabled && appState.paymentMode === 'installment' && totalBaseApt > 0) {
-          dpRatioHint.textContent = `إجمالي ثمن الشقة (مقدم + أقساط): ${formatEGP(totalBaseApt)} — المقدم يمثل ${appState.downPaymentPercent}% والمتبقي ${Number((100 - appState.downPaymentPercent).toFixed(2))}%`;
-        } else {
-          dpRatioHint.textContent = '';
-        }
-      }
-
-      const instBadge = document.getElementById('aptTotalInstSummaryBadge');
-      if (instBadge) {
-        instBadge.textContent = `إجمالي الأقساط: ${formatEGP(sim.aptInfo.totalInst)}`;
-      }
-
+      updateDynamicKpiHeaders(sim);
       // تحديث بطاقات KPI
       const kpiFinal = document.getElementById('kpiFinalBalance');
       if (kpiFinal) {
         kpiFinal.textContent = formatEGP(sim.finalBalance);
-        kpiFinal.className = `text-sm sm:text-lg font-black tracking-tight leading-tight ${sim.finalBalance < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+        kpiFinal.className = `text-xs sm:text-base font-black tracking-tight leading-snug ${sim.finalBalance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`;
       }
 
       const kpiMin = document.getElementById('kpiMinBalance');
@@ -1616,22 +1685,15 @@
       const kpiMinIcon = document.getElementById('kpiMinBalanceIcon');
       if (kpiMin && kpiMinSub) {
         kpiMin.textContent = formatEGP(sim.minBalance);
-        kpiMin.className = `text-sm sm:text-lg font-black tracking-tight leading-tight ${sim.minBalance < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+        kpiMin.className = `text-xs sm:text-base font-black tracking-tight leading-snug ${sim.minBalance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`;
         kpiMinSub.textContent = sim.minBalance < 0
           ? `عجز سيولة في ${formatMonthArabic(sim.minBalanceMonth)}`
           : `أقل نقطة في ${formatMonthArabic(sim.minBalanceMonth)}`;
         if (kpiMinIcon) {
           kpiMinIcon.className = sim.minBalance < 0
-            ? 'w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0'
-            : 'w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0';
+            ? 'w-5 h-5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0'
+            : 'w-5 h-5 rounded-md bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0';
         }
-      }
-
-      const kpiReturns = document.getElementById('kpiTotalReturns');
-      const kpiReturnsSub = document.getElementById('kpiTotalReturnsSub');
-      if (kpiReturns && kpiReturnsSub) {
-        kpiReturns.textContent = formatEGP(sim.totalThndrProfit + sim.totalRentalAndSavings);
-        kpiReturnsSub.textContent = `عائد ثاندر: ${formatEGP(sim.totalThndrProfit)}`;
       }
 
       const kpiOut = document.getElementById('kpiTotalOutflows');
@@ -1643,10 +1705,10 @@
       if (chartStatus) {
         if (sim.minBalance < 0) {
           chartStatus.textContent = `تحذير: عجز نقدي بقيمة ${formatEGP(Math.abs(sim.minBalance))}`;
-          chartStatus.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+          chartStatus.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
         } else {
           chartStatus.textContent = 'خطة آمنة بدون عجز سيولة';
-          chartStatus.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+          chartStatus.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
         }
       }
 
@@ -1667,20 +1729,20 @@
       tbody.innerHTML = filtered.map(r => {
         const isNegative = r.closingBalance < 0;
         const rowBg = isNegative
-          ? 'bg-rose-50/70 hover:bg-rose-50'
+          ? 'bg-rose-50/70 dark:bg-rose-950/35 hover:bg-rose-50 dark:hover:bg-rose-950/50'
           : r.outflow > 0
-            ? 'bg-amber-50/40 hover:bg-amber-50/70'
-            : 'hover:bg-slate-50';
+            ? 'bg-amber-50/40 dark:bg-amber-950/25 hover:bg-amber-50/70 dark:hover:bg-amber-950/40'
+            : 'hover:bg-slate-50 dark:hover:bg-slate-800/60';
 
         return `
           <tr class="${rowBg} transition-colors">
-            <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${r.monthLabel}</td>
-            <td class="py-2.5 px-3 font-semibold text-slate-600 whitespace-nowrap" dir="ltr">${r.openingBalance.toLocaleString('en-US')}</td>
-            <td class="py-2.5 px-3 font-bold text-emerald-700 whitespace-nowrap" dir="ltr">+${r.thndrProfit.toLocaleString('en-US')}</td>
-            <td class="py-2.5 px-3 font-bold text-sky-700 whitespace-nowrap" dir="ltr">${r.extraInflow > 0 ? '+' + r.extraInflow.toLocaleString('en-US') : '—'}</td>
-            <td class="py-2.5 px-3 font-extrabold text-rose-600 whitespace-nowrap" dir="ltr">${r.outflow > 0 ? '-' + r.outflow.toLocaleString('en-US') : '—'}</td>
-            <td class="py-2.5 px-3 font-black whitespace-nowrap ${isNegative ? 'text-rose-700' : 'text-slate-900'}" dir="ltr">${r.closingBalance.toLocaleString('en-US')}</td>
-            <td class="py-2.5 px-3 text-[11px] font-semibold text-slate-600 min-w-[180px]">${r.notesText}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">${r.monthLabel}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap" dir="ltr">${r.openingBalance.toLocaleString('en-US')}</td>
+            <td class="py-2.5 px-3 font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap" dir="ltr">+${r.thndrProfit.toLocaleString('en-US')}</td>
+            <td class="py-2.5 px-3 font-bold text-sky-700 dark:text-sky-400 whitespace-nowrap" dir="ltr">${r.extraInflow > 0 ? '+' + r.extraInflow.toLocaleString('en-US') : '—'}</td>
+            <td class="py-2.5 px-3 font-extrabold text-rose-600 dark:text-rose-400 whitespace-nowrap" dir="ltr">${r.outflow > 0 ? '-' + r.outflow.toLocaleString('en-US') : '—'}</td>
+            <td class="py-2.5 px-3 font-black whitespace-nowrap ${isNegative ? 'text-rose-700 dark:text-rose-400' : 'text-slate-900 dark:text-white'}" dir="ltr">${r.closingBalance.toLocaleString('en-US')}</td>
+            <td class="py-2.5 px-3 text-[11px] font-semibold text-slate-600 dark:text-slate-300 min-w-[180px]">${r.notesText}</td>
           </tr>
         `;
       }).join('');
@@ -1689,6 +1751,10 @@
     function renderBalanceChart(rows) {
       const canvas = document.getElementById('balanceChart');
       if (!canvas || typeof Chart === 'undefined') return;
+
+      const isDark = Boolean(appState.darkTheme);
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.2)';
 
       const labels = rows.map(r => r.monthLabel);
       const balances = rows.map(r => r.closingBalance);
@@ -1707,8 +1773,8 @@
             {
               label: 'الرصيد الختامي في ثاندر (ج.م)',
               data: balances,
-              borderColor: '#059669',
-              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              borderColor: isDark ? '#34d399' : '#059669',
+              backgroundColor: isDark ? 'rgba(52, 211, 153, 0.14)' : 'rgba(16, 185, 129, 0.12)',
               borderWidth: 2.5,
               fill: true,
               tension: 0.25,
@@ -1718,7 +1784,7 @@
             {
               label: 'الالتزامات المدفوعة بالشهر (ج.م)',
               data: outflows,
-              borderColor: '#e11d48',
+              borderColor: isDark ? '#fb7185' : '#e11d48',
               backgroundColor: 'rgba(225, 29, 72, 0.15)',
               borderWidth: 1.5,
               borderDash: [4, 4],
@@ -1735,7 +1801,7 @@
           plugins: {
             legend: {
               position: 'top',
-              labels: { font: { family: 'Cairo', weight: 'bold', size: 11 } }
+              labels: { color: textColor, font: { family: 'Cairo', weight: 'bold', size: 11 } }
             },
             tooltip: {
               callbacks: {
@@ -1745,14 +1811,16 @@
           },
           scales: {
             x: {
-              ticks: { maxTicksLimit: 10, font: { family: 'Cairo', size: 10 } },
+              ticks: { color: textColor, maxTicksLimit: 10, font: { family: 'Cairo', size: 10 } },
               grid: { display: false }
             },
             y: {
               ticks: {
+                color: textColor,
                 font: { family: 'Cairo', size: 10 },
                 callback: (v) => `${(v / 1000000).toFixed(1)}M`
-              }
+              },
+              grid: { color: gridColor }
             }
           }
         }
@@ -1803,7 +1871,7 @@
         const isActive = sc.id === activeScenarioId;
         const chipStyle = isActive
           ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-          : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200';
+          : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
 
         return `
           <div class="inline-flex items-center rounded-xl border text-xs font-extrabold transition ${chipStyle}">
@@ -1823,28 +1891,28 @@
       if (!list) return;
 
       if (!Array.isArray(appState.lumpDeposits) || appState.lumpDeposits.length === 0) {
-        list.innerHTML = `<p class="text-[11px] text-emerald-800/70 font-semibold text-center py-2 bg-white/70 rounded-lg border border-dashed border-emerald-200">لا توجد إيداعات مقطوعة مضافة — اضغط «إضافة إيداع» لإدراج دفعة أو شهادة</p>`;
+        list.innerHTML = `<p class="text-[11px] text-emerald-800/70 dark:text-emerald-300/75 font-semibold text-center py-2 bg-white/70 dark:bg-slate-900/60 rounded-lg border border-dashed border-emerald-200 dark:border-emerald-800">لا توجد إيداعات مقطوعة مضافة — اضغط «إضافة إيداع» لإدراج دفعة أو شهادة</p>`;
         return;
       }
 
       list.innerHTML = appState.lumpDeposits.map((item, idx) => `
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-emerald-200/80">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white dark:bg-slate-900 p-2 rounded-lg border border-emerald-200/80 dark:border-emerald-800/70">
           <div class="sm:col-span-5">
             <input type="text" value="${(item.label || '').replace(/"/g, '&quot;')}" data-lump-field="label" data-idx="${idx}" placeholder="بيان الإيداع..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500" />
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none focus:border-emerald-500" />
           </div>
           <div class="sm:col-span-4 relative flex items-center">
             <input type="text" inputmode="numeric" value="${Math.round(item.amount || 0).toLocaleString('en-US')}" data-lump-field="amount" data-idx="${idx}"
-              class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-2 py-1.5 text-xs font-extrabold text-emerald-900 outline-none focus:border-emerald-500 text-left" dir="ltr" />
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-9 pr-2 py-1.5 text-xs font-extrabold text-emerald-900 dark:text-emerald-400 outline-none focus:border-emerald-500 text-left" dir="ltr" />
             <div class="absolute left-1 flex flex-col gap-0.5">
-              <button type="button" data-lump-step="${idx}" data-dir="1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▲</button>
-              <button type="button" data-lump-step="${idx}" data-dir="-1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 text-[8px] leading-none">▼</button>
+              <button type="button" data-lump-step="${idx}" data-dir="1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▲</button>
+              <button type="button" data-lump-step="${idx}" data-dir="-1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▼</button>
             </div>
           </div>
           <div class="sm:col-span-3 flex items-center gap-1">
             <input type="date" value="${item.date || '2027-01-01'}" data-lump-field="date" data-idx="${idx}"
-              class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-[11px] font-bold text-slate-800 outline-none focus:border-emerald-500" />
-            <button type="button" data-remove-lump="${idx}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition cursor-pointer shrink-0" title="حذف الإيداع">
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100 outline-none focus:border-emerald-500" />
+            <button type="button" data-remove-lump="${idx}" class="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950 transition cursor-pointer shrink-0" title="حذف الإيداع">
               ×
             </button>
           </div>
@@ -1857,28 +1925,28 @@
       if (!list) return;
 
       if (!Array.isArray(appState.customExpenses) || appState.customExpenses.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 font-semibold text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">لا توجد مصاريف تشطيب أو دفعات مخصصة حالياً</p>`;
+        list.innerHTML = `<p class="text-xs text-slate-400 font-semibold text-center py-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">لا توجد مصاريف تشطيب أو دفعات مخصصة حالياً</p>`;
         return;
       }
 
       list.innerHTML = appState.customExpenses.map((item, idx) => `
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50/90 p-2.5 rounded-xl border border-slate-200/80" data-exp-idx="${idx}">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50/90 dark:bg-slate-800/80 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700" data-exp-idx="${idx}">
           <div class="sm:col-span-5">
             <input type="text" value="${(item.label || '').replace(/"/g, '&quot;')}" data-dyn-field="label" data-idx="${idx}" placeholder="وصف البند..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500" />
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none focus:border-emerald-500" />
           </div>
           <div class="sm:col-span-4 relative flex items-center">
             <input type="text" inputmode="numeric" value="${Math.round(item.amount || 0).toLocaleString('en-US')}" data-dyn-field="amount" data-idx="${idx}"
-              class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-2.5 py-1.5 text-xs font-extrabold text-slate-900 outline-none focus:border-emerald-500 text-left" dir="ltr" />
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 pl-9 pr-2.5 py-1.5 text-xs font-extrabold text-slate-900 dark:text-white outline-none focus:border-emerald-500 text-left" dir="ltr" />
             <div class="absolute left-1 flex flex-col gap-0.5">
-              <button type="button" data-exp-step="${idx}" data-dir="1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-amber-100 text-slate-600 text-[8px] leading-none">▲</button>
-              <button type="button" data-exp-step="${idx}" data-dir="-1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 hover:bg-amber-100 text-slate-600 text-[8px] leading-none">▼</button>
+              <button type="button" data-exp-step="${idx}" data-dir="1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-amber-100 dark:hover:bg-amber-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▲</button>
+              <button type="button" data-exp-step="${idx}" data-dir="-1" class="w-4 h-3 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-amber-100 dark:hover:bg-amber-900 text-slate-600 dark:text-slate-300 text-[8px] leading-none">▼</button>
             </div>
           </div>
           <div class="sm:col-span-3 flex items-center gap-1.5">
             <input type="date" value="${item.date || '2027-01-01'}" data-dyn-field="date" data-idx="${idx}"
-              class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-bold text-slate-800 outline-none focus:border-emerald-500" />
-            <button type="button" data-remove-exp="${idx}" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition cursor-pointer shrink-0" title="حذف البند">
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100 outline-none focus:border-emerald-500" />
+            <button type="button" data-remove-exp="${idx}" class="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950 transition cursor-pointer shrink-0" title="حذف البند">
               ×
             </button>
           </div>
@@ -1913,6 +1981,7 @@
     }
 
     function syncAllUIControlsFromState() {
+      applyDarkTheme(appState.darkTheme);
       syncAutoDerivedFields();
       const setVal = (id, v) => {
         const el = document.getElementById(id);
@@ -1948,11 +2017,11 @@
       const cashWrap = document.getElementById('cashFieldsWrapper');
       if (btnInst && btnCash && instWrap && cashWrap) {
         btnInst.className = !isCash
-          ? 'py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-slate-900 shadow-xs'
-          : 'py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900';
+          ? 'py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+          : 'py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
         btnCash.className = isCash
-          ? 'py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-slate-900 shadow-xs'
-          : 'py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900';
+          ? 'py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+          : 'py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
         instWrap.classList.toggle('hidden', isCash);
         cashWrap.classList.toggle('hidden', !isCash);
       }
@@ -2018,6 +2087,15 @@
     }
 
     function bindAllEvents() {
+      document.getElementById('btnToggleDarkTheme')?.addEventListener('click', () => {
+        appState.darkTheme = !appState.darkTheme;
+        applyDarkTheme(appState.darkTheme);
+        if (lastSimResult) {
+          renderBalanceChart(lastSimResult.rows);
+        }
+        saveState();
+      });
+
       const staticInputIds = [
         'initialCapital', 'annualRate', 'currentCycleProfitInput', 'payoutDay', 'horizonYears',
         'monthlySavings', 'annualBonus', 'rentalMonthlyAmount', 'rentalAnnualIncreasePercent',
@@ -2306,23 +2384,6 @@
 
       document.getElementById('transferType')?.addEventListener('change', (e) => {
         appState.transferType = e.target.value;
-        saveState();
-      });
-
-      const freqEl = document.getElementById('instFrequency');
-      if (freqEl) {
-        freqEl.addEventListener('change', () => {
-          appState.instFrequency = parseInt(freqEl.value, 10) || 3;
-          appState.instYears = Number(((appState.instCount * appState.instFrequency) / 12).toFixed(2));
-          syncAllUIControlsFromState();
-          renderSimulation();
-          saveState();
-        });
-      }
-
-      document.getElementById('rentalEnabled')?.addEventListener('change', (e) => {
-        appState.rentalEnabled = e.target.checked;
-        syncAllUIControlsFromState();
         renderSimulation();
         saveState();
       });

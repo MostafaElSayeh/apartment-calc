@@ -23,6 +23,13 @@
     .section-anchor {
       scroll-margin-top: 195px;
     }
+    .quick-nav-btn.is-active,
+    .quick-nav-btn.is-active:hover,
+    .quick-nav-btn.is-active:focus {
+      background-color: #0f172a !important;
+      color: #ffffff !important;
+      border-color: #0f172a !important;
+    }
     input, select, button {
       font-family: 'Cairo', sans-serif;
     }
@@ -2659,22 +2666,51 @@
       const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
       if (!sections.length) return;
 
+      let manualSelectedId = null;
+      let manualLockTimer = null;
+
+      const setActiveButton = (targetId) => {
+        navBtns.forEach(btn => {
+          const isMatch = btn.dataset.navTarget === targetId;
+          btn.classList.toggle('is-active', isMatch);
+          btn.classList.toggle('bg-white', !isMatch);
+          btn.classList.toggle('text-slate-700', !isMatch);
+        });
+      };
+
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.navTarget;
+          if (!targetId) return;
+          manualSelectedId = targetId;
+          setActiveButton(targetId);
+          btn.blur();
+          if (manualLockTimer) clearTimeout(manualLockTimer);
+          manualLockTimer = setTimeout(() => {
+            manualSelectedId = null;
+          }, 900);
+        });
+      });
+
       const updateActiveNav = () => {
-        const scrollRef = window.scrollY + 215;
+        if (manualSelectedId) {
+          setActiveButton(manualSelectedId);
+          return;
+        }
+        const stickyBar = document.getElementById('stickyKpiBar');
+        const offsetBuffer = (stickyBar ? stickyBar.offsetHeight : 140) + 85;
+        const scrollRef = window.scrollY + offsetBuffer;
+
         let currentId = sections[0].id;
         for (const sec of sections) {
           if (sec.offsetTop <= scrollRef) {
             currentId = sec.id;
           }
         }
-        navBtns.forEach(btn => {
-          const isMatch = btn.dataset.navTarget === currentId;
-          btn.classList.toggle('bg-slate-900', isMatch);
-          btn.classList.toggle('text-white', isMatch);
-          btn.classList.toggle('border-slate-900', isMatch);
-          btn.classList.toggle('bg-white', !isMatch);
-          btn.classList.toggle('text-slate-700', !isMatch);
-        });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 20) {
+          currentId = sections[sections.length - 1].id;
+        }
+        setActiveButton(currentId);
       };
 
       window.addEventListener('scroll', updateActiveNav, { passive: true });

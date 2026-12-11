@@ -21,7 +21,7 @@
       color: #0f172a;
     }
     .section-anchor {
-      scroll-margin-top: 78px;
+      scroll-margin-top: 158px;
     }
     input, select, button {
       font-family: 'Cairo', sans-serif;
@@ -51,40 +51,50 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- شريط التنقل الجانبي السريع للأقسام (صغير وهادئ بألوان الأقسام) -->
-  <nav id="quickSectionNav" aria-label="التنقل السريع بين الأقسام"
-    class="fixed left-1.5 sm:left-3 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-1.5 bg-white/85 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200/80 shadow-md transition-opacity">
-    <a href="#sec-scenarios" data-nav-target="sec-scenarios" title="السيناريوهات والمؤشرات"
-      class="quick-nav-btn group flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/90 text-slate-700 border border-slate-200/80 text-[11px] font-extrabold transition-all">
-      <i data-lucide="bookmark" class="w-3.5 h-3.5 shrink-0"></i>
-      <span class="hidden xl:inline">السيناريوهات</span>
-    </a>
-    <a href="#sec-thndr" data-nav-target="sec-thndr" title="1. محفظة ثاندر كلاودز"
-      class="quick-nav-btn group flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-emerald-50/95 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90 text-[11px] font-extrabold transition-all">
-      <i data-lucide="landmark" class="w-3.5 h-3.5 shrink-0"></i>
-      <span class="hidden xl:inline">ثاندر</span>
-    </a>
-    <a href="#sec-apartment" data-nav-target="sec-apartment" title="2. خطة سداد الشقة"
-      class="quick-nav-btn group flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-sky-50/95 hover:bg-sky-100 text-sky-800 border border-sky-200/90 text-[11px] font-extrabold transition-all">
-      <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
-      <span class="hidden xl:inline">الشقة</span>
-    </a>
-    <a href="#sec-expenses" data-nav-target="sec-expenses" title="3. التشطيب والدفعات المخصصة"
-      class="quick-nav-btn group flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-amber-50/95 hover:bg-amber-100 text-amber-800 border border-amber-200/90 text-[11px] font-extrabold transition-all">
-      <i data-lucide="hammer" class="w-3.5 h-3.5 shrink-0"></i>
-      <span class="hidden xl:inline">التشطيب</span>
-    </a>
-    <a href="#sec-chart" data-nav-target="sec-chart" title="منحنى تطور الرصيد"
-      class="quick-nav-btn group flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-violet-50/95 hover:bg-violet-100 text-violet-800 border border-violet-200/90 text-[11px] font-extrabold transition-all">
-      <i data-lucide="trending-up" class="w-3.5 h-3.5 shrink-0"></i>
-      <span class="hidden xl:inline">المنحنى</span>
-    </a>
-    <a href="#sec-ledger" data-nav-target="sec-ledger" title="جدول التدفقات النقدية"
-      class="quick-nav-btn group flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-indigo-50/95 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/90 text-[11px] font-extrabold transition-all">
-      <i data-lucide="table-properties" class="w-3.5 h-3.5 shrink-0"></i>
-      <span class="hidden xl:inline">الجدول</span>
-    </a>
-  </nav>
+  <!-- سهم جانبي عائم قابل للسحب والضغط لإظهار أزرار التنقل السريع ثم العودة تلقائياً -->
+  <div id="quickNavDrawer" aria-label="التنقل السريع بين الأقسام"
+    class="fixed left-0 top-1/2 -translate-y-1/2 z-40 flex items-center transition-transform duration-300 ease-out -translate-x-[calc(100%-26px)]">
+    <!-- لوحة أزرار الأقسام -->
+    <div id="quickNavPanel"
+      class="flex flex-col gap-1.5 bg-white/95 backdrop-blur-md p-2 rounded-r-2xl border border-l-0 border-slate-200 shadow-xl">
+      <a href="#sec-scenarios" data-nav-target="sec-scenarios"
+        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
+        <i data-lucide="bookmark" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>السيناريوهات</span>
+      </a>
+      <a href="#sec-thndr" data-nav-target="sec-thndr"
+        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
+        <i data-lucide="landmark" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>1. ثاندر كلاودز</span>
+      </a>
+      <a href="#sec-apartment" data-nav-target="sec-apartment"
+        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
+        <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>2. خطة الشقة</span>
+      </a>
+      <a href="#sec-expenses" data-nav-target="sec-expenses"
+        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
+        <i data-lucide="hammer" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>3. التشطيب</span>
+      </a>
+      <a href="#sec-chart" data-nav-target="sec-chart"
+        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
+        <i data-lucide="trending-up" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>المنحنى البياني</span>
+      </a>
+      <a href="#sec-ledger" data-nav-target="sec-ledger"
+        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
+        <i data-lucide="table-properties" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>جدول التدفقات</span>
+      </a>
+    </div>
+
+    <!-- مقبض السهم الجانبي الصغير -->
+    <button type="button" id="quickNavHandle" title="اسحب أو اضغط للتنقل السريع"
+      class="w-[26px] h-14 flex items-center justify-center rounded-r-xl bg-slate-900/85 hover:bg-emerald-600 text-white shadow-md border border-l-0 border-white/15 cursor-pointer transition-colors touch-pan-y">
+      <i id="quickNavArrowIcon" data-lucide="chevron-right" class="w-4 h-4 transition-transform duration-300"></i>
+    </button>
+  </div>
 
   <!-- إشعار عائم بدل alert() -->
   <div id="toastContainer" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
@@ -132,10 +142,59 @@
   </header>
 
   <!-- المحتوى الرئيسي -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6 flex-1">
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-5 flex-1">
+
+    <!-- بطاقات المؤشرات الرئيسية المثبتة أعلى الصفحة (Sticky KPIs) -->
+    <section id="stickyKpiBar" class="sticky top-[60px] z-20 bg-slate-50/95 backdrop-blur-md py-2 -mx-4 px-4 sm:-mx-6 sm:px-6 border-b border-slate-200/80 shadow-xs">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+        <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 shadow-2xs">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <span class="text-[11px] font-bold text-slate-500 truncate">الرصيد الختامي في ثاندر</span>
+            <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+          <div id="kpiFinalBalance" class="text-sm sm:text-lg font-black text-slate-900 tracking-tight leading-tight" dir="ltr">0 ج.م</div>
+          <p id="kpiFinalBalanceSub" class="hidden sm:block text-[10px] font-semibold text-slate-500 mt-0.5 truncate">بعد سداد كافة الالتزامات</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 shadow-2xs">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <span class="text-[11px] font-bold text-slate-500 truncate">أدنى رصيد (نقطة الأمان)</span>
+            <span id="kpiMinBalanceIcon" class="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+          <div id="kpiMinBalance" class="text-sm sm:text-lg font-black text-slate-900 tracking-tight leading-tight" dir="ltr">0 ج.م</div>
+          <p id="kpiMinBalanceSub" class="text-[10px] font-semibold text-slate-500 mt-0.5 truncate">في شهر —</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 shadow-2xs">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <span class="text-[11px] font-bold text-slate-500 truncate">أرباح ثاندر + الإيجار</span>
+            <span class="w-6 h-6 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+          <div id="kpiTotalReturns" class="text-sm sm:text-lg font-black text-violet-700 tracking-tight leading-tight" dir="ltr">0 ج.م</div>
+          <p id="kpiTotalReturnsSub" class="hidden sm:block text-[10px] font-semibold text-slate-500 mt-0.5 truncate">عائد استثماري + إيجارات</p>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 shadow-2xs">
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <span class="text-[11px] font-bold text-slate-500 truncate">إجمالي تكلفة الالتزامات</span>
+            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+          <div id="kpiTotalOutflows" class="text-sm sm:text-lg font-black text-slate-900 tracking-tight leading-tight" dir="ltr">0 ج.م</div>
+          <p id="kpiTotalOutflowsSub" class="hidden sm:block text-[10px] font-semibold text-slate-500 mt-0.5 truncate">مقدم + أقساط + تشطيب</p>
+        </div>
+      </div>
+    </section>
 
     <!-- شريط السيناريوهات المحفوظة -->
-    <section id="sec-scenarios" class="section-anchor bg-gradient-to-l from-slate-100/80 via-white to-slate-50/90 rounded-2xl border border-slate-200/90 p-4 shadow-xs">
+    <section id="sec-scenarios" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div class="flex items-center gap-2">
           <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
@@ -230,10 +289,10 @@
       <div class="lg:col-span-5 space-y-5">
 
         <!-- بطاقة 1: محفظة ثاندر كلاودز -->
-        <div id="sec-thndr" class="section-anchor bg-gradient-to-b from-emerald-50/65 to-white rounded-2xl border border-emerald-200/90 border-r-4 border-r-emerald-500 p-4 sm:p-5 shadow-xs space-y-4">
-          <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+        <div id="sec-thndr" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                 <i data-lucide="landmark" class="w-4 h-4"></i>
               </div>
               <div>
@@ -311,7 +370,7 @@
             </div>
 
             <!-- إيجار الشقة المتوقع -->
-            <div class="bg-white/80 rounded-xl p-3 border border-emerald-200/70 space-y-2.5">
+            <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-200/70 space-y-2.5">
               <div class="flex items-center justify-between">
                 <label for="rentalEnabled" class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
                   <input type="checkbox" id="rentalEnabled" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
@@ -340,10 +399,10 @@
         </div>
 
         <!-- بطاقة 2: خطة سداد الشقة -->
-        <div id="sec-apartment" class="section-anchor bg-gradient-to-b from-sky-50/70 to-white rounded-2xl border border-sky-200/90 border-r-4 border-r-sky-500 p-4 sm:p-5 shadow-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-100 pb-3">
+        <div id="sec-apartment" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
                 <i data-lucide="home" class="w-4 h-4"></i>
               </div>
               <div>
@@ -432,7 +491,7 @@
               </div>
 
               <!-- تفاصيل الأقساط الدورية -->
-              <div class="bg-white/80 rounded-xl p-3 border border-sky-200/70 space-y-3">
+              <div class="bg-slate-50/80 rounded-xl p-3 border border-slate-200/70 space-y-3">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-extrabold text-slate-800">الأقساط الدورية للشقة</span>
                   <span id="aptTotalInstSummaryBadge" class="text-[11px] font-extrabold text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">إجمالي الأقساط: 0 ج.م</span>
@@ -523,10 +582,10 @@
         </div>
 
         <!-- بطاقة 3: مصاريف التشطيب والدفعات المخصصة -->
-        <div id="sec-expenses" class="section-anchor bg-gradient-to-b from-amber-50/70 to-white rounded-2xl border border-amber-200/90 border-r-4 border-r-amber-500 p-4 sm:p-5 shadow-xs space-y-3">
-          <div class="flex items-center justify-between border-b border-amber-100 pb-3">
+        <div id="sec-expenses" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
                 <i data-lucide="hammer" class="w-4 h-4"></i>
               </div>
               <div>
@@ -550,7 +609,7 @@
       <div class="lg:col-span-7 space-y-5">
 
         <!-- الرسم البياني لتطور الرصيد -->
-        <div id="sec-chart" class="section-anchor bg-gradient-to-b from-violet-50/60 to-white rounded-2xl border border-violet-200/90 border-r-4 border-r-violet-500 p-4 sm:p-5 shadow-xs">
+        <div id="sec-chart" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="text-sm font-black text-slate-900">منحنى تطور رصيد المحفظة في ثاندر كلاودز</h2>
@@ -566,7 +625,7 @@
         </div>
 
         <!-- جدول التدفقات النقدية التفصيلي -->
-        <div id="sec-ledger" class="section-anchor bg-gradient-to-b from-indigo-50/60 to-white rounded-2xl border border-indigo-200/90 border-r-4 border-r-indigo-500 p-4 sm:p-5 shadow-xs space-y-3">
+        <div id="sec-ledger" class="section-anchor bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-black text-slate-900">جدول التدفقات النقدية الشهري</h2>
@@ -1048,7 +1107,7 @@
       const kpiFinal = document.getElementById('kpiFinalBalance');
       if (kpiFinal) {
         kpiFinal.textContent = formatEGP(sim.finalBalance);
-        kpiFinal.className = `text-xl sm:text-2xl font-black tracking-tight ${sim.finalBalance < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+        kpiFinal.className = `text-sm sm:text-lg font-black tracking-tight leading-tight ${sim.finalBalance < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
       }
 
       const kpiMin = document.getElementById('kpiMinBalance');
@@ -1056,14 +1115,14 @@
       const kpiMinIcon = document.getElementById('kpiMinBalanceIcon');
       if (kpiMin && kpiMinSub) {
         kpiMin.textContent = formatEGP(sim.minBalance);
-        kpiMin.className = `text-xl sm:text-2xl font-black tracking-tight ${sim.minBalance < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+        kpiMin.className = `text-sm sm:text-lg font-black tracking-tight leading-tight ${sim.minBalance < 0 ? 'text-rose-600' : 'text-slate-900'}`;
         kpiMinSub.textContent = sim.minBalance < 0
           ? `عجز سيولة في ${formatMonthArabic(sim.minBalanceMonth)}`
           : `أقل نقطة في ${formatMonthArabic(sim.minBalanceMonth)}`;
         if (kpiMinIcon) {
           kpiMinIcon.className = sim.minBalance < 0
-            ? 'w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center'
-            : 'w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center';
+            ? 'w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0'
+            : 'w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0';
         }
       }
 
@@ -1268,7 +1327,7 @@
       }
 
       list.innerHTML = appState.customExpenses.map((item, idx) => `
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white/85 p-2.5 rounded-xl border border-amber-200/70" data-exp-idx="${idx}">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50/90 p-2.5 rounded-xl border border-slate-200/80" data-exp-idx="${idx}">
           <div class="sm:col-span-5">
             <input type="text" value="${(item.label || '').replace(/"/g, '&quot;')}" data-dyn-field="label" data-idx="${idx}" placeholder="وصف البند..."
               class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500" />
@@ -1857,14 +1916,95 @@
     // =========================================================================
     // 8. بدء التشغيل
     // =========================================================================
-    function initQuickSectionHighlighter() {
+    function initQuickSectionDrawer() {
+      const drawer = document.getElementById('quickNavDrawer');
+      const handle = document.getElementById('quickNavHandle');
+      const arrowIcon = document.getElementById('quickNavArrowIcon');
       const navBtns = Array.from(document.querySelectorAll('.quick-nav-btn'));
+      if (!drawer || !handle) return;
+
+      let isOpen = false;
+      let autoCloseTimer = null;
+      let touchStartX = 0;
+
+      const closeDrawer = () => {
+        isOpen = false;
+        drawer.classList.add('-translate-x-[calc(100%-26px)]');
+        drawer.classList.remove('translate-x-0');
+        if (arrowIcon) arrowIcon.classList.remove('rotate-180');
+      };
+
+      const openDrawer = () => {
+        isOpen = true;
+        drawer.classList.remove('-translate-x-[calc(100%-26px)]');
+        drawer.classList.add('translate-x-0');
+        if (arrowIcon) arrowIcon.classList.add('rotate-180');
+        resetAutoClose();
+      };
+
+      const resetAutoClose = () => {
+        if (autoCloseTimer) clearTimeout(autoCloseTimer);
+        autoCloseTimer = setTimeout(() => {
+          closeDrawer();
+        }, 4000);
+      };
+
+      // الضغط على السهم يفتح أو يغلق الدرج
+      handle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isOpen) {
+          if (autoCloseTimer) clearTimeout(autoCloseTimer);
+          closeDrawer();
+        } else {
+          openDrawer();
+        }
+      });
+
+      // دعم السحب باللمس (Swipe) على السهم واللوحة
+      drawer.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+        if (isOpen) resetAutoClose();
+      }, { passive: true });
+
+      drawer.addEventListener('touchend', (e) => {
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        if (deltaX > 25) {
+          openDrawer();
+        } else if (deltaX < -25 && isOpen) {
+          if (autoCloseTimer) clearTimeout(autoCloseTimer);
+          closeDrawer();
+        }
+      }, { passive: true });
+
+      // إبقاء الدرج مفتوحاً طالما المؤشر فوقه ثم بدء العد التنازلي عند الخروج
+      drawer.addEventListener('mouseenter', () => {
+        if (isOpen && autoCloseTimer) clearTimeout(autoCloseTimer);
+      });
+      drawer.addEventListener('mouseleave', () => {
+        if (isOpen) resetAutoClose();
+      });
+
+      // إغلاق الدرج عند اختيار أي قسم أو النقر خارجه
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          setTimeout(closeDrawer, 350);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (isOpen && !drawer.contains(e.target)) {
+          if (autoCloseTimer) clearTimeout(autoCloseTimer);
+          closeDrawer();
+        }
+      });
+
+      // تمييز القسم النشط أثناء التمرير
       const sectionIds = navBtns.map(btn => btn.dataset.navTarget).filter(Boolean);
       const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
       if (!sections.length) return;
 
       const updateActiveNav = () => {
-        const scrollRef = window.scrollY + 140;
+        const scrollRef = window.scrollY + 190;
         let currentId = sections[0].id;
         for (const sec of sections) {
           if (sec.offsetTop <= scrollRef) {
@@ -1874,9 +2014,7 @@
         navBtns.forEach(btn => {
           const isMatch = btn.dataset.navTarget === currentId;
           btn.classList.toggle('ring-2', isMatch);
-          btn.classList.toggle('ring-slate-400/60', isMatch);
-          btn.classList.toggle('scale-105', isMatch);
-          btn.classList.toggle('shadow-xs', isMatch);
+          btn.classList.toggle('ring-slate-400/70', isMatch);
         });
       };
 
@@ -1889,7 +2027,7 @@
       syncAllUIControlsFromState();
       bindAllEvents();
       renderSimulation();
-      initQuickSectionHighlighter();
+      initQuickSectionDrawer();
       if (typeof lucide !== 'undefined') {
         lucide.createIcons();
       }

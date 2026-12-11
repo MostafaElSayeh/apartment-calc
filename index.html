@@ -21,7 +21,7 @@
       color: #0f172a;
     }
     .section-anchor {
-      scroll-margin-top: 158px;
+      scroll-margin-top: 195px;
     }
     input, select, button {
       font-family: 'Cairo', sans-serif;
@@ -51,51 +51,6 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- سهم جانبي عائم قابل للسحب والضغط لإظهار أزرار التنقل السريع ثم العودة تلقائياً -->
-  <div id="quickNavDrawer" aria-label="التنقل السريع بين الأقسام"
-    class="fixed left-0 top-1/2 -translate-y-1/2 z-40 flex items-center transition-transform duration-300 ease-out -translate-x-[calc(100%-26px)]">
-    <!-- لوحة أزرار الأقسام -->
-    <div id="quickNavPanel"
-      class="flex flex-col gap-1.5 bg-white/95 backdrop-blur-md p-2 rounded-r-2xl border border-l-0 border-slate-200 shadow-xl">
-      <a href="#sec-scenarios" data-nav-target="sec-scenarios"
-        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
-        <i data-lucide="bookmark" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>السيناريوهات</span>
-      </a>
-      <a href="#sec-thndr" data-nav-target="sec-thndr"
-        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
-        <i data-lucide="landmark" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>1. ثاندر كلاودز</span>
-      </a>
-      <a href="#sec-apartment" data-nav-target="sec-apartment"
-        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
-        <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>2. خطة الشقة</span>
-      </a>
-      <a href="#sec-expenses" data-nav-target="sec-expenses"
-        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
-        <i data-lucide="hammer" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>3. التشطيب</span>
-      </a>
-      <a href="#sec-chart" data-nav-target="sec-chart"
-        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
-        <i data-lucide="trending-up" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>المنحنى البياني</span>
-      </a>
-      <a href="#sec-ledger" data-nav-target="sec-ledger"
-        class="quick-nav-btn flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-extrabold transition-all whitespace-nowrap">
-        <i data-lucide="table-properties" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>جدول التدفقات</span>
-      </a>
-    </div>
-
-    <!-- مقبض السهم الجانبي الصغير -->
-    <button type="button" id="quickNavHandle" title="اسحب أو اضغط للتنقل السريع"
-      class="w-[26px] h-14 flex items-center justify-center rounded-r-xl bg-slate-900/85 hover:bg-emerald-600 text-white shadow-md border border-l-0 border-white/15 cursor-pointer transition-colors touch-pan-y">
-      <i id="quickNavArrowIcon" data-lucide="chevron-right" class="w-4 h-4 transition-transform duration-300"></i>
-    </button>
-  </div>
-
   <!-- إشعار عائم بدل alert() -->
   <div id="toastContainer" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
@@ -110,10 +65,16 @@
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-tight">Apartment Calculator</h1>
             <span id="headerActiveScenarioBadge"
-              class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full max-w-[260px] sm:max-w-[380px]"
+              class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full max-w-[240px] sm:max-w-[340px]"
               title="السيناريو المفتوح حالياً">
               <i data-lucide="folder-open" class="w-3 h-3 text-emerald-700 shrink-0"></i>
               <span id="headerActiveScenarioText" class="truncate">وضع حر (غير محفوظ كسيناريو)</span>
+            </span>
+            <span id="cloudSyncBadge"
+              class="inline-flex items-center gap-1 text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full"
+              title="حالة المزامنة السحابية التلقائية">
+              <i data-lucide="cloud" class="w-3 h-3 shrink-0"></i>
+              <span id="cloudSyncText">جاري الاتصال بالسحابة...</span>
             </span>
           </div>
           <p class="text-xs text-slate-500 font-medium">محاكي خطة سداد العقار وعوائد ثاندر كلاودز والتدفقات النقدية</p>
@@ -144,8 +105,8 @@
   <!-- المحتوى الرئيسي -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-5 flex-1">
 
-    <!-- بطاقات المؤشرات الرئيسية المثبتة أعلى الصفحة (Sticky KPIs) -->
-    <section id="stickyKpiBar" class="sticky top-[60px] z-20 bg-slate-50/95 backdrop-blur-md py-2 -mx-4 px-4 sm:-mx-6 sm:px-6 border-b border-slate-200/80 shadow-xs">
+    <!-- بطاقات المؤشرات الرئيسية وشريط التنقل السريع المثبتة أعلى الصفحة (Sticky) -->
+    <section id="stickyKpiBar" class="sticky top-[60px] z-20 bg-slate-50/95 backdrop-blur-md pt-2 pb-1.5 -mx-4 px-4 sm:-mx-6 sm:px-6 border-b border-slate-200/80 shadow-xs space-y-2">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2 shadow-2xs">
           <div class="flex items-center justify-between gap-1 mb-0.5">
@@ -191,6 +152,40 @@
           <p id="kpiTotalOutflowsSub" class="hidden sm:block text-[10px] font-semibold text-slate-500 mt-0.5 truncate">مقدم + أقساط + تشطيب</p>
         </div>
       </div>
+
+      <!-- شريط تنقل أفقي مدمج للوصول السريع للأقسام -->
+      <nav aria-label="التنقل السريع بين الأقسام" class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5">
+        <a href="#sec-scenarios" data-nav-target="sec-scenarios"
+          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="bookmark" class="w-3 h-3 text-amber-600"></i>
+          <span>السيناريوهات</span>
+        </a>
+        <a href="#sec-thndr" data-nav-target="sec-thndr"
+          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="landmark" class="w-3 h-3 text-emerald-600"></i>
+          <span>1. ثاندر</span>
+        </a>
+        <a href="#sec-apartment" data-nav-target="sec-apartment"
+          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="home" class="w-3 h-3 text-sky-600"></i>
+          <span>2. الشقة</span>
+        </a>
+        <a href="#sec-expenses" data-nav-target="sec-expenses"
+          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="hammer" class="w-3 h-3 text-amber-600"></i>
+          <span>3. التشطيب</span>
+        </a>
+        <a href="#sec-chart" data-nav-target="sec-chart"
+          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-violet-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="trending-up" class="w-3 h-3 text-violet-600"></i>
+          <span>الرسم البياني</span>
+        </a>
+        <a href="#sec-ledger" data-nav-target="sec-ledger"
+          class="quick-nav-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition whitespace-nowrap">
+          <i data-lucide="table-properties" class="w-3 h-3 text-indigo-600"></i>
+          <span>الجدول</span>
+        </a>
+      </nav>
     </section>
 
     <!-- شريط السيناريوهات المحفوظة -->
@@ -202,7 +197,7 @@
           </span>
           <div>
             <h2 class="text-sm font-extrabold text-slate-900">السيناريوهات المحفوظة والمقارنة السريعة</h2>
-            <p class="text-[11px] text-slate-500">اختر سيناريو جاهز أو احفظ تعديلاتك الحالية باسم مخصص</p>
+            <p class="text-[11px] text-slate-500">تُحفظ تلقائياً في السحابة وتبقى محفوظة عند أي تحديث للتطبيق</p>
           </div>
         </div>
 
@@ -233,53 +228,6 @@
       </div>
 
       <div id="savedScenariosContainer" class="flex flex-wrap gap-2"></div>
-    </section>
-
-    <!-- بطاقات المؤشرات الرئيسية (KPIs) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-xs font-bold text-slate-500">الرصيد الختامي في ثاندر</span>
-          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="wallet" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div id="kpiFinalBalance" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" dir="ltr">0 ج.م</div>
-        <p id="kpiFinalBalanceSub" class="text-[11px] font-semibold text-slate-500 mt-1">بعد سداد كافة الالتزامات</p>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-xs font-bold text-slate-500">أدنى رصيد (نقطة الأمان)</span>
-          <span id="kpiMinBalanceIcon" class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div id="kpiMinBalance" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" dir="ltr">0 ج.م</div>
-        <p id="kpiMinBalanceSub" class="text-[11px] font-semibold text-slate-500 mt-1">في شهر —</p>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-xs font-bold text-slate-500">إجمالي أرباح ثاندر + الإيجار</span>
-          <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
-            <i data-lucide="trending-up" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div id="kpiTotalReturns" class="text-xl sm:text-2xl font-black text-violet-700 tracking-tight" dir="ltr">0 ج.م</div>
-        <p id="kpiTotalReturnsSub" class="text-[11px] font-semibold text-slate-500 mt-1">عائد استثماري + إيجارات</p>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-xs font-bold text-slate-500">إجمالي تكلفة العقار والالتزامات</span>
-          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <i data-lucide="building-2" class="w-4 h-4"></i>
-          </span>
-        </div>
-        <div id="kpiTotalOutflows" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" dir="ltr">0 ج.م</div>
-        <p id="kpiTotalOutflowsSub" class="text-[11px] font-semibold text-slate-500 mt-1">مقدم + أقساط + تشطيب</p>
-      </div>
     </section>
 
     <!-- الشبكة الرئيسية: المدخلات على اليمين والنتائج والرسم البياني على اليسار -->
@@ -661,13 +609,37 @@
     </div>
   </main>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     // =========================================================================
     // 1. أدوات التنسيق وتحويل الأرقام العربية والعملات
     // =========================================================================
-    const STORAGE_KEY_STATE = 'apt_calc_state_v4';
-    const STORAGE_KEY_SCENARIOS = 'apt_calc_scenarios_v4';
-    const STORAGE_KEY_ACTIVE_SCENARIO = 'apt_calc_active_scenario_v4';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let firebaseDb = null;
+    let firebaseAuth = null;
+    let currentCloudUser = null;
+    let cloudSaveTimeout = null;
+    let isApplyingCloudSnapshot = false;
+    let localRevisionCounter = 0;
+
+    function updateCloudBadge(status, text) {
+      const badge = document.getElementById('cloudSyncBadge');
+      const label = document.getElementById('cloudSyncText');
+      if (!badge || !label) return;
+      label.textContent = text;
+      if (status === 'synced') {
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full';
+      } else if (status === 'saving') {
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full';
+      } else if (status === 'error') {
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-0.5 rounded-full';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full';
+      }
+    }
 
     function normalizeDigits(str) {
       if (str === null || str === undefined) return '';
@@ -849,35 +821,109 @@
     let balanceChartInstance = null;
     let lastSimResult = null;
 
-    function loadPersistedData() {
+    function getUserWorkspaceDocRef(userId) {
+      return doc(firebaseDb, 'artifacts', appId, 'users', userId, 'apartment_calculator', 'workspace_v1');
+    }
+
+    async function initCloudStorage() {
       try {
-        const rawScenarios = localStorage.getItem(STORAGE_KEY_SCENARIOS);
-        if (rawScenarios) {
-          const parsed = JSON.parse(rawScenarios);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            savedScenariosList = parsed;
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateCloudBadge('connecting', 'وضع جلسة حية (استخدم JSON للنسخ)');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        firebaseAuth = getAuth(app);
+        firebaseDb = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(firebaseAuth, __initial_auth_token);
+          currentCloudUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(firebaseAuth);
+          currentCloudUser = cred.user;
+        }
+
+        if (!currentCloudUser) return;
+
+        const workspaceRef = getUserWorkspaceDocRef(currentCloudUser.uid);
+        onSnapshot(
+          workspaceRef,
+          (snap) => {
+            if (!snap.exists()) {
+              // أول مرة للمستخدم على السحابة: رفع الحالة الافتراضية فوراً
+              persistToCloudNow();
+              return;
+            }
+            const data = snap.data();
+            if (!data) return;
+
+            // تجاهل التحديث إذا كان ناتجاً عن نفس التعديل المحلي الجاري
+            if (data.clientRev && data.clientRev < localRevisionCounter) {
+              return;
+            }
+
+            isApplyingCloudSnapshot = true;
+            try {
+              if (Array.isArray(data.savedScenariosList) && data.savedScenariosList.length > 0) {
+                savedScenariosList = data.savedScenariosList;
+              }
+              if ('activeScenarioId' in data) {
+                activeScenarioId = data.activeScenarioId || null;
+              }
+              if (data.appState && typeof data.appState === 'object') {
+                appState = { ...createDefaultState(), ...data.appState };
+              }
+              syncAllUIControlsFromState();
+              renderSimulation();
+              updateCloudBadge('synced', 'محفوظ ومزامن سحابياً');
+            } finally {
+              isApplyingCloudSnapshot = false;
+            }
+          },
+          (err) => {
+            console.error('Cloud snapshot error:', err);
+            updateCloudBadge('error', 'تعذرت المزامنة السحابية');
           }
-        }
-        const rawActive = localStorage.getItem(STORAGE_KEY_ACTIVE_SCENARIO);
-        if (rawActive !== null) {
-          activeScenarioId = rawActive || null;
-        }
-        const rawState = localStorage.getItem(STORAGE_KEY_STATE);
-        if (rawState) {
-          const parsedState = JSON.parse(rawState);
-          appState = { ...createDefaultState(), ...parsedState };
-        }
-      } catch (e) {
-        console.warn('Could not load saved state:', e);
+        );
+      } catch (err) {
+        console.error('Cloud init error:', err);
+        updateCloudBadge('error', 'تعذر الاتصال بالسحابة');
+      }
+    }
+
+    async function persistToCloudNow() {
+      if (!firebaseDb || !currentCloudUser) return;
+      try {
+        updateCloudBadge('saving', 'جاري الحفظ في السحابة...');
+        localRevisionCounter += 1;
+        const workspaceRef = getUserWorkspaceDocRef(currentCloudUser.uid);
+        await setDoc(
+          workspaceRef,
+          {
+            clientRev: localRevisionCounter,
+            updatedAt: new Date().toISOString(),
+            activeScenarioId: activeScenarioId || null,
+            appState,
+            savedScenariosList
+          },
+          { merge: true }
+        );
+        updateCloudBadge('synced', 'محفوظ ومزامن سحابياً');
+      } catch (err) {
+        console.error('Cloud save error:', err);
+        updateCloudBadge('error', 'خطأ في الحفظ السحابي');
       }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
-        localStorage.setItem(STORAGE_KEY_SCENARIOS, JSON.stringify(savedScenariosList));
-        localStorage.setItem(STORAGE_KEY_ACTIVE_SCENARIO, activeScenarioId || '');
-      } catch (e) {}
+      if (isApplyingCloudSnapshot) return;
+      if (!firebaseDb || !currentCloudUser) return;
+      updateCloudBadge('saving', 'جاري الحفظ...');
+      if (cloudSaveTimeout) clearTimeout(cloudSaveTimeout);
+      cloudSaveTimeout = setTimeout(() => {
+        persistToCloudNow();
+      }, 450);
     }
 
     // =========================================================================
@@ -1822,8 +1868,8 @@
         activeScenarioId = newId;
         if (nameInput) nameInput.value = '';
         renderSavedScenariosUI();
-        saveState();
-        showToast(`تم حفظ السيناريو "${name}"`);
+        persistToCloudNow();
+        showToast(`تم حفظ السيناريو "${name}" في السحابة`);
       });
 
       document.getElementById('btnUpdateActiveScenario')?.addEventListener('click', () => {
@@ -1831,8 +1877,8 @@
         const sc = savedScenariosList.find(s => s.id === activeScenarioId);
         if (!sc) return;
         sc.state = JSON.parse(JSON.stringify(appState));
-        saveState();
-        showToast(`تم تحديث بيانات "${sc.name}"`);
+        persistToCloudNow();
+        showToast(`تم تحديث "${sc.name}" في السحابة`);
       });
 
       document.getElementById('btnRestoreDefaultScenarios')?.addEventListener('click', () => {
@@ -1843,7 +1889,7 @@
           }
         });
         renderSavedScenariosUI();
-        saveState();
+        persistToCloudNow();
         showToast('تمت استعادة السيناريوهات الافتراضية');
       });
 
@@ -1902,8 +1948,8 @@
             }
             syncAllUIControlsFromState();
             renderSimulation();
-            saveState();
-            showToast('تم استيراد البيانات بنجاح');
+            persistToCloudNow();
+            showToast('تم استيراد البيانات وحفظها سحابياً');
           } catch (err) {
             showToast('ملف JSON غير صالح', 'error');
           }
@@ -1916,95 +1962,14 @@
     // =========================================================================
     // 8. بدء التشغيل
     // =========================================================================
-    function initQuickSectionDrawer() {
-      const drawer = document.getElementById('quickNavDrawer');
-      const handle = document.getElementById('quickNavHandle');
-      const arrowIcon = document.getElementById('quickNavArrowIcon');
+    function initQuickNavHighlight() {
       const navBtns = Array.from(document.querySelectorAll('.quick-nav-btn'));
-      if (!drawer || !handle) return;
-
-      let isOpen = false;
-      let autoCloseTimer = null;
-      let touchStartX = 0;
-
-      const closeDrawer = () => {
-        isOpen = false;
-        drawer.classList.add('-translate-x-[calc(100%-26px)]');
-        drawer.classList.remove('translate-x-0');
-        if (arrowIcon) arrowIcon.classList.remove('rotate-180');
-      };
-
-      const openDrawer = () => {
-        isOpen = true;
-        drawer.classList.remove('-translate-x-[calc(100%-26px)]');
-        drawer.classList.add('translate-x-0');
-        if (arrowIcon) arrowIcon.classList.add('rotate-180');
-        resetAutoClose();
-      };
-
-      const resetAutoClose = () => {
-        if (autoCloseTimer) clearTimeout(autoCloseTimer);
-        autoCloseTimer = setTimeout(() => {
-          closeDrawer();
-        }, 4000);
-      };
-
-      // الضغط على السهم يفتح أو يغلق الدرج
-      handle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (isOpen) {
-          if (autoCloseTimer) clearTimeout(autoCloseTimer);
-          closeDrawer();
-        } else {
-          openDrawer();
-        }
-      });
-
-      // دعم السحب باللمس (Swipe) على السهم واللوحة
-      drawer.addEventListener('touchstart', (e) => {
-        touchStartX = e.touches[0].clientX;
-        if (isOpen) resetAutoClose();
-      }, { passive: true });
-
-      drawer.addEventListener('touchend', (e) => {
-        const deltaX = e.changedTouches[0].clientX - touchStartX;
-        if (deltaX > 25) {
-          openDrawer();
-        } else if (deltaX < -25 && isOpen) {
-          if (autoCloseTimer) clearTimeout(autoCloseTimer);
-          closeDrawer();
-        }
-      }, { passive: true });
-
-      // إبقاء الدرج مفتوحاً طالما المؤشر فوقه ثم بدء العد التنازلي عند الخروج
-      drawer.addEventListener('mouseenter', () => {
-        if (isOpen && autoCloseTimer) clearTimeout(autoCloseTimer);
-      });
-      drawer.addEventListener('mouseleave', () => {
-        if (isOpen) resetAutoClose();
-      });
-
-      // إغلاق الدرج عند اختيار أي قسم أو النقر خارجه
-      navBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          setTimeout(closeDrawer, 350);
-        });
-      });
-
-      document.addEventListener('click', (e) => {
-        if (isOpen && !drawer.contains(e.target)) {
-          if (autoCloseTimer) clearTimeout(autoCloseTimer);
-          closeDrawer();
-        }
-      });
-
-      // تمييز القسم النشط أثناء التمرير
       const sectionIds = navBtns.map(btn => btn.dataset.navTarget).filter(Boolean);
       const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
       if (!sections.length) return;
 
       const updateActiveNav = () => {
-        const scrollRef = window.scrollY + 190;
+        const scrollRef = window.scrollY + 215;
         let currentId = sections[0].id;
         for (const sec of sections) {
           if (sec.offsetTop <= scrollRef) {
@@ -2013,8 +1978,11 @@
         }
         navBtns.forEach(btn => {
           const isMatch = btn.dataset.navTarget === currentId;
-          btn.classList.toggle('ring-2', isMatch);
-          btn.classList.toggle('ring-slate-400/70', isMatch);
+          btn.classList.toggle('bg-slate-900', isMatch);
+          btn.classList.toggle('text-white', isMatch);
+          btn.classList.toggle('border-slate-900', isMatch);
+          btn.classList.toggle('bg-white', !isMatch);
+          btn.classList.toggle('text-slate-700', !isMatch);
         });
       };
 
@@ -2023,14 +1991,14 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      loadPersistedData();
       syncAllUIControlsFromState();
       bindAllEvents();
       renderSimulation();
-      initQuickSectionDrawer();
+      initQuickNavHighlight();
       if (typeof lucide !== 'undefined') {
         lucide.createIcons();
       }
+      initCloudStorage();
     });
   </script>
 </body>

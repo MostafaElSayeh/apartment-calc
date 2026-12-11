@@ -257,7 +257,7 @@
           </span>
           <div>
             <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">السيناريوهات المحفوظة والمقارنة السريعة</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">تُحفظ تلقائياً في السحابة وتبقى محفوظة عند أي تحديث للتطبيق</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">تُحفظ تلقائياً في السحابة والمتصفح، ويمكنك اعتماد أي قائمة سيناريوهات كافتراضي</p>
           </div>
         </div>
 
@@ -292,9 +292,16 @@
             </button>
           </div>
 
+          <button type="button" id="btnSaveDefaultScenariosList"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/80 dark:hover:bg-violet-900/70 text-violet-800 dark:text-violet-300 border border-violet-200 dark:border-violet-800 text-xs font-extrabold transition cursor-pointer"
+            title="اعتماد جميع السيناريوهات الحالية (بما فيها أي إضافات جديدة) كقائمة افتراضية محفوظة">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i>
+            <span>حفظ القائمة كافتراضي</span>
+          </button>
+
           <button type="button" id="btnRestoreDefaultScenarios"
-            class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold transition cursor-pointer"
-            title="استعادة السيناريوهات الافتراضية">
+            class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold transition cursor-pointer"
+            title="الرجوع لآخر قائمة سيناريوهات حفظتها كافتراضي">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span>استعادة الافتراضي</span>
           </button>
@@ -1008,6 +1015,7 @@
     // 1. أدوات التنسيق وتحويل الأرقام العربية والعملات
     // =========================================================================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const LOCAL_STORAGE_KEY = 'apartment_calculator_workspace_v2';
     let firebaseDb = null;
     let firebaseAuth = null;
     let currentCloudUser = null;
@@ -1021,13 +1029,13 @@
       if (!badge || !label) return;
       label.textContent = text;
       if (status === 'synced') {
-        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full';
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded-full';
       } else if (status === 'saving') {
-        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full';
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 px-2.5 py-0.5 rounded-full';
       } else if (status === 'error') {
-        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-0.5 rounded-full';
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-rose-50 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 px-2.5 py-0.5 rounded-full';
       } else {
-        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full';
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold bg-sky-50 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800 px-2.5 py-0.5 rounded-full';
       }
     }
 
@@ -1208,7 +1216,7 @@
       }
     }
 
-    function getBuiltinScenarios() {
+    function getFactoryDefaultScenarios() {
       const nextPoint = createDefaultState();
 
       const engaz39E = {
@@ -1251,11 +1259,53 @@
     }
 
     let appState = createDefaultState();
-    let savedScenariosList = getBuiltinScenarios();
+    let defaultScenariosSnapshot = getFactoryDefaultScenarios();
+    let savedScenariosList = JSON.parse(JSON.stringify(defaultScenariosSnapshot));
     let defaultScenarioId = 'builtin_next_point';
     let activeScenarioId = 'builtin_next_point';
     let balanceChartInstance = null;
     let lastSimResult = null;
+
+    function saveLocalBackup() {
+      try {
+        const payload = {
+          defaultScenarioId: defaultScenarioId || null,
+          activeScenarioId: activeScenarioId || null,
+          appState,
+          savedScenariosList,
+          defaultScenariosSnapshot
+        };
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return false;
+
+        if (Array.isArray(data.defaultScenariosSnapshot) && data.defaultScenariosSnapshot.length > 0) {
+          defaultScenariosSnapshot = data.defaultScenariosSnapshot;
+        }
+        if (Array.isArray(data.savedScenariosList) && data.savedScenariosList.length > 0) {
+          savedScenariosList = data.savedScenariosList;
+        }
+        if ('defaultScenarioId' in data) {
+          defaultScenarioId = data.defaultScenarioId || null;
+        }
+        if ('activeScenarioId' in data) {
+          activeScenarioId = data.activeScenarioId || null;
+        }
+        if (data.appState && typeof data.appState === 'object') {
+          appState = { ...createDefaultState(), ...data.appState };
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
 
     function getUserWorkspaceDocRef(userId) {
       return doc(firebaseDb, 'artifacts', appId, 'users', userId, 'apartment_calculator', 'workspace_v1');
@@ -1264,7 +1314,7 @@
     async function initCloudStorage() {
       try {
         if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateCloudBadge('connecting', 'وضع جلسة حية (استخدم JSON للنسخ)');
+          updateCloudBadge('synced', 'محفوظ محلياً في المتصفح');
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
@@ -1299,6 +1349,9 @@
 
             isApplyingCloudSnapshot = true;
             try {
+              if (Array.isArray(data.defaultScenariosSnapshot) && data.defaultScenariosSnapshot.length > 0) {
+                defaultScenariosSnapshot = data.defaultScenariosSnapshot;
+              }
               if (Array.isArray(data.savedScenariosList) && data.savedScenariosList.length > 0) {
                 savedScenariosList = data.savedScenariosList;
               }
@@ -1311,6 +1364,7 @@
               if (data.appState && typeof data.appState === 'object') {
                 appState = { ...createDefaultState(), ...data.appState };
               }
+              saveLocalBackup();
               syncAllUIControlsFromState();
               renderSimulation();
               updateCloudBadge('synced', 'محفوظ ومزامن سحابياً');
@@ -1330,6 +1384,7 @@
     }
 
     async function persistToCloudNow() {
+      saveLocalBackup();
       if (!firebaseDb || !currentCloudUser) return;
       try {
         updateCloudBadge('saving', 'جاري الحفظ في السحابة...');
@@ -1343,7 +1398,8 @@
             defaultScenarioId: defaultScenarioId || null,
             activeScenarioId: activeScenarioId || null,
             appState,
-            savedScenariosList
+            savedScenariosList,
+            defaultScenariosSnapshot
           },
           { merge: true }
         );
@@ -1356,6 +1412,7 @@
 
     function saveState() {
       if (isApplyingCloudSnapshot) return;
+      saveLocalBackup();
       if (!firebaseDb || !currentCloudUser) return;
       updateCloudBadge('saving', 'جاري الحفظ...');
       if (cloudSaveTimeout) clearTimeout(cloudSaveTimeout);
@@ -1425,24 +1482,20 @@
         considerDate(lastCarIso);
       }
 
-      // إضافة شهرين هامش بعد آخر التزام وتقريبها لأقرب ربع سنة
       const rawYears = (maxMonthsDiff + 2) / 12;
       return snapToQuarter(Math.max(1, rawYears), 0.5);
     }
 
     function syncAutoDerivedFields() {
-      // 1) رأس المال التلقائي من الإيداعات المقطوعة
       if (appState.initialCapitalAuto) {
         const sumLumps = (appState.lumpDeposits || []).reduce((acc, d) => acc + Math.max(0, Math.round(d.amount || 0)), 0);
         appState.initialCapital = sumLumps;
       }
 
-      // 2) مدة المحاكاة التلقائية حسب آخر التزام أو مصروف
       if (appState.horizonYearsAuto !== false) {
         appState.horizonYears = computeAutoHorizonYears(appState);
       }
 
-      // 3) ترابط الأقساط (عدد الأقساط × قيمة القسط = إجمالي الأقساط المتبقية)
       const count = Math.max(0, Math.round(appState.instCount || 0));
       if (appState.installmentAmountLocked) {
         const amt = Math.max(0, Math.round(appState.instAmount || 0));
@@ -1452,7 +1505,6 @@
         appState.instAmount = count > 0 ? Math.round(rem / count) : 0;
       }
 
-      // 4) ترابط تمويل السيارة
       if (appState.carEnabled) {
         const cPrice = Math.max(0, Math.round(appState.carPrice || 0));
         const cPct = Math.min(100, Math.max(0, Number(appState.carDownPaymentPercent || 0)));
@@ -1545,12 +1597,10 @@
         inflowsByMonth[ym].push({ amount: Math.round(amount), label });
       };
 
-      // الإيداعات المقطوعة (إذا لم تكن محجوزة كرأس مال تلقائي في الشهر الأول)
       if (Array.isArray(state.lumpDeposits)) {
         state.lumpDeposits.forEach(dep => {
           if (dep && dep.amount > 0 && dep.date) {
             const depYm = getMonthKey(dep.date);
-            // إذا كان رأس المال التلقائي مفعلاً، فجميع الإيداعات مجموعة في initialCapital، وإلا تُضاف حسب تاريخها
             if (!state.initialCapitalAuto) {
               addInflow(depYm, dep.amount, dep.label || 'إيداع مقطوع');
             }
@@ -1601,7 +1651,6 @@
         });
       }
 
-      // تمويل السيارة (إن كان مفعلاً)
       if (state.carEnabled) {
         const carStart = state.carStartDate || state.startDate;
         const carYm = getMonthKey(carStart);
@@ -1715,7 +1764,6 @@
     // 5. تحديث الواجهة والشارات (تلقائي/يدوي) والبطاقات والجدول والرسم البياني
     // =========================================================================
     function updateDynamicKpiHeaders(sim) {
-      // 1) البطاقة الأولى: الرصيد الختامي
       const kpiFinalTitle = document.getElementById('kpiFinalTitle');
       const kpiFinalSub = document.getElementById('kpiFinalBalanceSub');
       if (kpiFinalTitle) {
@@ -1733,7 +1781,6 @@
           : `نمو المحفظة • ${modeLabel}`;
       }
 
-      // 2) البطاقة الثالثة: الأرباح والتدفقات الداخلة (تتغير حسب تفعيل الإيجار/الادخار/الإيداعات)
       const kpiReturnsTitle = document.getElementById('kpiReturnsTitle');
       const kpiReturns = document.getElementById('kpiTotalReturns');
       const kpiReturnsSub = document.getElementById('kpiTotalReturnsSub');
@@ -1762,7 +1809,6 @@
         kpiReturnsSub.textContent = subParts.length > 1 ? subParts.join(' • ') : 'عائد ثاندر فقط (الإيجار غير مفعّل)';
       }
 
-      // 3) البطاقة الرابعة: الالتزامات الخارجة (تتغير حسب تفعيل الشقة/التشطيب/السيارة)
       const kpiOutflowsTitle = document.getElementById('kpiOutflowsTitle');
       const kpiOutflowsSub = document.getElementById('kpiTotalOutflowsSub');
 
@@ -1816,7 +1862,6 @@
       lastSimResult = sim;
       updateDynamicKpiHeaders(sim);
 
-      // تحديث حقل وشارة وتنبيه ربح الدورة الحالية
       const cycle0Input = document.getElementById('currentCycleProfitInput');
       const cycle0Badge = document.getElementById('badgeCycle0ProfitMode');
       const cycle0Note = document.getElementById('cycle0PayoutNote');
@@ -1848,7 +1893,6 @@
         cycle0Note.textContent = `موعد نزول/سحب الأرباح: يوم ${pDay} ${nextMonthLabel} — الأرباح المتوقعة: ${formatEGP(effectiveCycle0Profit)} (${transferHint})`;
       }
 
-      // تحديث حقل وشارة مدة المحاكاة التلقائية
       const horizonInput = document.getElementById('horizonYears');
       const horizonBadge = document.getElementById('badgeHorizonYearsMode');
       const horizonHint = document.getElementById('horizonAutoHint');
@@ -1871,7 +1915,6 @@
           : `مدة محددة يدوياً (${Math.round((appState.horizonYears || 4) * 12)} شهراً)`;
       }
 
-      // تحديث شارة رأس المال
       const capBadge = document.getElementById('badgeInitialCapitalMode');
       if (capBadge) {
         if (appState.initialCapitalAuto) {
@@ -1883,7 +1926,6 @@
         }
       }
 
-      // تحديث شارة القسط وإجمالي الأقساط المتبقية
       const instAmtBadge = document.getElementById('badgeInstAmountMode');
       const remInstBadge = document.getElementById('badgeTotalRemainingInstMode');
       const aptSummaryBadge = document.getElementById('aptTotalInstSummaryBadge');
@@ -1911,7 +1953,6 @@
           : '';
       }
 
-      // تحديث بطاقات KPI
       const kpiFinal = document.getElementById('kpiFinalBalance');
       if (kpiFinal) {
         kpiFinal.textContent = formatEGP(sim.finalBalance);
@@ -1966,7 +2007,6 @@
         ? (appState.cashTotalPrice || 0) + (appState.cashMaintenanceFees || 0)
         : dp + totalInst + (appState.deliveryMaintenance || 0);
 
-      // 1) نصيحة المقدم الكبير أو السداد المعجل
       if (appState.aptEnabled && appState.paymentMode === 'installment' && dp > 0) {
         const targetDiscount = Math.round(totalUnit * 0.06);
         tips.push({
@@ -1984,7 +2024,6 @@
         });
       }
 
-      // 2) نصيحة حماية سيولة ثاندر
       if (sim.minBalance < 300000) {
         tips.push({
           icon: 'shield-alert',
@@ -2001,7 +2040,6 @@
         });
       }
 
-      // 3) نصيحة ربط الاستلام بالأقساط والعدادات
       tips.push({
         icon: 'file-check-2',
         color: 'amber',
@@ -2009,7 +2047,6 @@
         body: 'اشترط في العقد تأجيل دفعة الاستلام والصيانة لحين محضر الاستلام الفعلي وتشغيل المرافق (كهرباء ومياه)، وتثبيت غرامة تأخير شهرية واضحة على البائع تعادل القيمة الإيجارية.'
       });
 
-      // 4) نصيحة العائد الإيجاري مقابل الفائدة
       if (appState.rentalEnabled && appState.rentalMonthlyAmount > 0 && totalUnit > 0) {
         const annualRent = appState.rentalMonthlyAmount * 12;
         const grossYield = ((annualRent / totalUnit) * 100).toFixed(1);
@@ -2177,10 +2214,10 @@
       const headerScenarioBadge = document.getElementById('headerActiveScenarioBadge');
       if (!container) return;
 
-      const builtins = getBuiltinScenarios();
-      const missingBuiltins = builtins.some(b => !savedScenariosList.some(s => s.id === b.id));
+      // إظهار زرار "استعادة الافتراضي" فقط إذا اختلفت القائمة الحالية عن آخر قائمة حفظها المستخدم كافتراضي
+      const isDifferentFromDefault = JSON.stringify(savedScenariosList) !== JSON.stringify(defaultScenariosSnapshot);
       if (restoreBtn) {
-        restoreBtn.classList.toggle('hidden', !missingBuiltins);
+        restoreBtn.classList.toggle('hidden', !isDifferentFromDefault);
       }
 
       const activeSc = activeScenarioId ? savedScenariosList.find(s => s.id === activeScenarioId) : null;
@@ -2189,11 +2226,11 @@
       if (headerScenarioText && headerScenarioBadge) {
         if (activeSc) {
           headerScenarioText.textContent = isAlreadyDefault ? `★ ${activeSc.name} (افتراضي)` : activeSc.name;
-          headerScenarioBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold bg-emerald-100/90 text-emerald-950 border border-emerald-300 px-2.5 py-0.5 rounded-full max-w-[260px] sm:max-w-[380px]';
+          headerScenarioBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-extrabold bg-emerald-100/90 dark:bg-emerald-950/80 text-emerald-950 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800 px-2.5 py-0.5 rounded-full max-w-[260px] sm:max-w-[380px]';
           headerScenarioBadge.title = `السيناريو المفتوح حالياً: ${activeSc.name}`;
         } else {
           headerScenarioText.textContent = 'وضع حر (غير محفوظ كسيناريو)';
-          headerScenarioBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full max-w-[260px] sm:max-w-[380px]';
+          headerScenarioBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full max-w-[260px] sm:max-w-[380px]';
           headerScenarioBadge.title = 'تعديلات حرة غير مرتبطة بسيناريو محفوظ';
         }
       }
@@ -2403,7 +2440,6 @@
       setVal('cashMaintenanceFees', Math.round(appState.cashMaintenanceFees || 0).toLocaleString('en-US'));
       setVal('cashPaymentDate', appState.cashPaymentDate);
 
-      // السيارة
       const carCheck = document.getElementById('carEnabled');
       if (carCheck) carCheck.checked = Boolean(appState.carEnabled);
       const carBody = document.getElementById('carSectionBody');
@@ -2571,7 +2607,6 @@
         });
       });
 
-      // أزرار الزيادة والنقصان الذكية ▲ ▼ على حسب محتوى كل مربع
       document.querySelectorAll('[data-step-target]').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.dataset.stepTarget;
@@ -2645,7 +2680,6 @@
         });
       });
 
-      // أزرار التبديل بين تلقائي وإدخال يدوي
       document.getElementById('badgeInitialCapitalMode')?.addEventListener('click', () => {
         appState.initialCapitalAuto = !appState.initialCapitalAuto;
         syncAllUIControlsFromState();
@@ -2678,7 +2712,6 @@
         showToast(appState.installmentAmountLocked ? 'تم تثبيت قيمة القسط (حساب الإجمالي تلقائياً)' : 'تم تثبيت إجمالي الأقساط (حساب القسط تلقائياً)');
       });
 
-      // إزالة الصفر التلقائي عند التركيز وتخطي الفواصل عند المسح في جميع المربعات الرقمية
       document.addEventListener('focusin', (e) => {
         const target = e.target;
         if (!target || target.tagName !== 'INPUT') return;
@@ -2739,7 +2772,6 @@
         }
       });
 
-      // التواريخ والقوائم والتبديلات
       const dateIds = [
         'startDate', 'rentalStartDate', 'downPaymentDate', 'deliveryDate',
         'instStartDate', 'annualBulletStartDate', 'cashPaymentDate', 'carStartDate'
@@ -2968,260 +3000,3 @@
               appState = { ...createDefaultState(), ...JSON.parse(JSON.stringify(found.state)) };
               syncAllUIControlsFromState();
               renderSimulation();
-              saveState();
-              showToast(`تم فتح السيناريو: ${found.name}`);
-            }
-            return;
-          }
-
-          const delBtn = e.target.closest('[data-delete-scenario]');
-          if (delBtn) {
-            const scId = delBtn.dataset.deleteScenario;
-            savedScenariosList = savedScenariosList.filter(s => s.id !== scId);
-            if (activeScenarioId === scId) {
-              activeScenarioId = null;
-            }
-            renderSavedScenariosUI();
-            saveState();
-            showToast('تم حذف السيناريو');
-          }
-        });
-      }
-
-      document.getElementById('btnSaveNewScenario')?.addEventListener('click', () => {
-        const nameInput = document.getElementById('newScenarioNameInput');
-        const name = (nameInput?.value || '').trim();
-        if (!name) {
-          showToast('اكتب اسماً للسيناريو أولاً', 'error');
-          nameInput?.focus();
-          return;
-        }
-        const newId = `custom_${Date.now()}`;
-        savedScenariosList.push({
-          id: newId,
-          name,
-          builtin: false,
-          state: JSON.parse(JSON.stringify(appState))
-        });
-        activeScenarioId = newId;
-        if (nameInput) nameInput.value = '';
-        renderSavedScenariosUI();
-        persistToCloudNow();
-        showToast(`تم حفظ السيناريو "${name}" في السحابة`);
-      });
-
-      document.getElementById('btnUpdateActiveScenario')?.addEventListener('click', () => {
-        if (!activeScenarioId) return;
-        const sc = savedScenariosList.find(s => s.id === activeScenarioId);
-        if (!sc) return;
-        sc.state = JSON.parse(JSON.stringify(appState));
-        persistToCloudNow();
-        showToast(`تم تحديث "${sc.name}" في السحابة`);
-      });
-
-      document.getElementById('btnSetDefaultScenario')?.addEventListener('click', () => {
-        if (!activeScenarioId) return;
-        const sc = savedScenariosList.find(s => s.id === activeScenarioId);
-        if (!sc) return;
-        defaultScenarioId = sc.id;
-        renderSavedScenariosUI();
-        persistToCloudNow();
-        showToast(`تم تعيين "${sc.name}" كسيناريو افتراضي`);
-      });
-
-      document.getElementById('btnToggleRenameScenario')?.addEventListener('click', () => {
-        if (!activeScenarioId) return;
-        const sc = savedScenariosList.find(s => s.id === activeScenarioId);
-        if (!sc) return;
-        const bar = document.getElementById('renameScenarioBar');
-        const inp = document.getElementById('renameScenarioInput');
-        if (bar && inp) {
-          bar.classList.remove('hidden');
-          inp.value = sc.name;
-          inp.focus();
-          inp.select();
-        }
-      });
-
-      document.getElementById('btnCancelRenameScenario')?.addEventListener('click', () => {
-        document.getElementById('renameScenarioBar')?.classList.add('hidden');
-      });
-
-      document.getElementById('btnConfirmRenameScenario')?.addEventListener('click', () => {
-        if (!activeScenarioId) return;
-        const sc = savedScenariosList.find(s => s.id === activeScenarioId);
-        const inp = document.getElementById('renameScenarioInput');
-        const newName = (inp?.value || '').trim();
-        if (!sc || !newName) {
-          showToast('اكتب اسماً صحيحاً للسيناريو', 'error');
-          return;
-        }
-        sc.name = newName;
-        document.getElementById('renameScenarioBar')?.classList.add('hidden');
-        renderSavedScenariosUI();
-        persistToCloudNow();
-        showToast(`تم تغيير اسم السيناريو إلى "${newName}"`);
-      });
-
-      document.getElementById('btnRestoreDefaultScenarios')?.addEventListener('click', () => {
-        const builtins = getBuiltinScenarios();
-        builtins.forEach(b => {
-          if (!savedScenariosList.some(s => s.id === b.id)) {
-            savedScenariosList.unshift(b);
-          }
-        });
-        renderSavedScenariosUI();
-        persistToCloudNow();
-        showToast('تمت استعادة السيناريوهات الافتراضية');
-      });
-
-      // التصدير والاستيراد
-      document.getElementById('btnExportExcel')?.addEventListener('click', () => {
-        if (!lastSimResult || typeof XLSX === 'undefined') return;
-        const sheetRows = lastSimResult.rows.map(r => ({
-          'الشهر': r.monthLabel,
-          'الرصيد الافتتاحي (ج.م)': r.openingBalance,
-          'عائد ثاندر (ج.م)': r.thndrProfit,
-          'إيداع وإيجار (ج.م)': r.extraInflow,
-          'التزامات خارجة (ج.م)': r.outflow,
-          'الرصيد الختامي (ج.م)': r.closingBalance,
-          'البيان': r.notesText
-        }));
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.json_to_sheet(sheetRows);
-        XLSX.utils.book_append_sheet(wb, ws, 'التدفقات النقدية');
-        XLSX.writeFile(wb, `apartment_calculator_${getTodayLocalISO()}.xlsx`);
-        showToast('تم تصدير ملف Excel بنجاح');
-      });
-
-      document.getElementById('btnExportJson')?.addEventListener('click', () => {
-        const payload = {
-          version: 5,
-          exportedAt: new Date().toISOString(),
-          activeScenarioId,
-          appState,
-          savedScenariosList
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `apartment_backup_${getTodayLocalISO()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('تم تنزيل النسخة الاحتياطية JSON');
-      });
-
-      document.getElementById('inputImportJson')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            if (parsed.appState) {
-              appState = { ...createDefaultState(), ...parsed.appState };
-            }
-            if (Array.isArray(parsed.savedScenariosList)) {
-              savedScenariosList = parsed.savedScenariosList;
-            }
-            if ('activeScenarioId' in parsed) {
-              activeScenarioId = parsed.activeScenarioId;
-            }
-            syncAllUIControlsFromState();
-            renderSimulation();
-            persistToCloudNow();
-            showToast('تم استيراد البيانات وحفظها سحابياً');
-          } catch (err) {
-            showToast('ملف JSON غير صالح', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-    }
-
-    // =========================================================================
-    // 8. بدء التشغيل
-    // =========================================================================
-    function initQuickNavHighlight() {
-      const navBtns = Array.from(document.querySelectorAll('.quick-nav-btn'));
-      const sectionIds = navBtns.map(btn => btn.dataset.navTarget).filter(Boolean);
-      const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
-      if (!sections.length) return;
-
-      let manualSelectedId = null;
-      let manualLockTimer = null;
-
-      const setActiveButton = (targetId) => {
-        navBtns.forEach(btn => {
-          const isMatch = btn.dataset.navTarget === targetId;
-          btn.classList.toggle('is-active', isMatch);
-          btn.classList.toggle('bg-white', !isMatch);
-          btn.classList.toggle('text-slate-700', !isMatch);
-        });
-      };
-
-      navBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.dataset.navTarget;
-          if (!targetId) return;
-          manualSelectedId = targetId;
-          setActiveButton(targetId);
-          btn.blur();
-          if (manualLockTimer) clearTimeout(manualLockTimer);
-          manualLockTimer = setTimeout(() => {
-            manualSelectedId = null;
-          }, 900);
-        });
-      });
-
-      const updateActiveNav = () => {
-        if (manualSelectedId) {
-          setActiveButton(manualSelectedId);
-          return;
-        }
-        const topShell = document.getElementById('topStickyShell');
-        const offsetBuffer = (topShell ? topShell.offsetHeight : 185) + 35;
-        const scrollRef = window.scrollY + offsetBuffer;
-
-        let currentId = sections[0].id;
-        for (const sec of sections) {
-          if (sec.offsetTop <= scrollRef) {
-            currentId = sec.id;
-          }
-        }
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 20) {
-          currentId = sections[sections.length - 1].id;
-        }
-        setActiveButton(currentId);
-      };
-
-      const syncScrollMargins = () => {
-        const topShell = document.getElementById('topStickyShell');
-        const marginPx = (topShell ? topShell.offsetHeight : 185) + 12;
-        sections.forEach(sec => {
-          sec.style.scrollMarginTop = `${marginPx}px`;
-        });
-      };
-
-      window.addEventListener('resize', syncScrollMargins, { passive: true });
-      syncScrollMargins();
-
-      window.addEventListener('scroll', updateActiveNav, { passive: true });
-      updateActiveNav();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      syncAllUIControlsFromState();
-      bindAllEvents();
-      renderSimulation();
-      initQuickNavHighlight();
-      if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-      }
-      initCloudStorage();
-    });
-  </script>
-</body>
-</html>

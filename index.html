@@ -292,9 +292,16 @@
             </button>
           </div>
 
+          <button type="button" id="btnSaveCurrentListAsDefault"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/70 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-extrabold transition cursor-pointer"
+            title="حفظ جميع السيناريوهات الموجودة حالياً كقائمة افتراضية للرجوع إليها لاحقاً">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i>
+            <span>حفظ القائمة كافتراضي</span>
+          </button>
+
           <button type="button" id="btnRestoreDefaultScenarios"
-            class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold transition cursor-pointer"
-            title="استعادة السيناريوهات الافتراضية">
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold transition cursor-pointer"
+            title="استعادة آخر قائمة سيناريوهات تم حفظها كافتراضي">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span>استعادة الافتراضي</span>
           </button>
@@ -598,8 +605,8 @@
                     <input type="text" id="downPaymentPercent" inputmode="decimal" data-decimal="true" data-step="1"
                       class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 pl-11 pr-3 py-2.5 text-sm font-extrabold text-emerald-900 dark:text-emerald-400 outline-none transition text-left" dir="ltr" />
                     <div class="absolute left-1.5 flex flex-col gap-0.5">
-                      <button type="button" data-step-target="downPaymentPercent" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▲</button>
-                      <button type="button" data-step-target="downPaymentPercent" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 hover:text-emerald-700 text-[10px] leading-none">▼</button>
+                      <button type="button" data-step-target="downPaymentPercent" data-step-dir="1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[10px] leading-none">▲</button>
+                      <button type="button" data-step-target="downPaymentPercent" data-step-dir="-1" class="w-5 h-4 flex items-center justify-center rounded bg-slate-100 dark:bg-slate-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-slate-600 dark:text-slate-300 text-[10px] leading-none">▼</button>
                     </div>
                   </div>
                 </div>
@@ -1254,6 +1261,7 @@
     let savedScenariosList = getBuiltinScenarios();
     let defaultScenarioId = 'builtin_next_point';
     let activeScenarioId = 'builtin_next_point';
+    let customDefaultSnapshot = null; // يخزن آخر قائمة سيناريوهات حفظتها كافتراضي
     let balanceChartInstance = null;
     let lastSimResult = null;
 
@@ -1308,6 +1316,9 @@
               if ('activeScenarioId' in data) {
                 activeScenarioId = data.activeScenarioId || null;
               }
+              if ('customDefaultSnapshot' in data) {
+                customDefaultSnapshot = data.customDefaultSnapshot || null;
+              }
               if (data.appState && typeof data.appState === 'object') {
                 appState = { ...createDefaultState(), ...data.appState };
               }
@@ -1342,6 +1353,7 @@
             updatedAt: new Date().toISOString(),
             defaultScenarioId: defaultScenarioId || null,
             activeScenarioId: activeScenarioId || null,
+            customDefaultSnapshot: customDefaultSnapshot || null,
             appState,
             savedScenariosList
           },
@@ -2167,7 +2179,6 @@
     // =========================================================================
     function renderSavedScenariosUI() {
       const container = document.getElementById('savedScenariosContainer');
-      const restoreBtn = document.getElementById('btnRestoreDefaultScenarios');
       const setDefaultBtn = document.getElementById('btnSetDefaultScenario');
       const setDefaultLabel = document.getElementById('btnSetDefaultScenarioLabel');
       const toggleRenameBtn = document.getElementById('btnToggleRenameScenario');
@@ -2176,12 +2187,6 @@
       const headerScenarioText = document.getElementById('headerActiveScenarioText');
       const headerScenarioBadge = document.getElementById('headerActiveScenarioBadge');
       if (!container) return;
-
-      const builtins = getBuiltinScenarios();
-      const missingBuiltins = builtins.some(b => !savedScenariosList.some(s => s.id === b.id));
-      if (restoreBtn) {
-        restoreBtn.classList.toggle('hidden', !missingBuiltins);
-      }
 
       const activeSc = activeScenarioId ? savedScenariosList.find(s => s.id === activeScenarioId) : null;
       const isAlreadyDefault = Boolean(activeSc && activeSc.id === defaultScenarioId);
@@ -3063,16 +3068,50 @@
         showToast(`تم تغيير اسم السيناريو إلى "${newName}"`);
       });
 
-      document.getElementById('btnRestoreDefaultScenarios')?.addEventListener('click', () => {
-        const builtins = getBuiltinScenarios();
-        builtins.forEach(b => {
-          if (!savedScenariosList.some(s => s.id === b.id)) {
-            savedScenariosList.unshift(b);
+      document.getElementById('btnSaveCurrentListAsDefault')?.addEventListener('click', () => {
+        if (!Array.isArray(savedScenariosList) || savedScenariosList.length === 0) {
+          showToast('لا توجد سيناريوهات في القائمة لحفظها', 'error');
+          return;
+        }
+        // تحديث السيناريو المفتوح حالياً تلقائياً قبل أخذ اللقطة المرجعية
+        if (activeScenarioId) {
+          const currentActive = savedScenariosList.find(s => s.id === activeScenarioId);
+          if (currentActive) {
+            currentActive.state = JSON.parse(JSON.stringify(appState));
           }
-        });
-        renderSavedScenariosUI();
+        }
+        customDefaultSnapshot = {
+          scenarios: JSON.parse(JSON.stringify(savedScenariosList)),
+          defaultId: defaultScenarioId || null
+        };
         persistToCloudNow();
-        showToast('تمت استعادة السيناريوهات الافتراضية');
+        showToast(`تم حفظ القائمة الحالية (${savedScenariosList.length} سيناريوهات) كافتراضي`);
+      });
+
+      document.getElementById('btnRestoreDefaultScenarios')?.addEventListener('click', () => {
+        if (customDefaultSnapshot && Array.isArray(customDefaultSnapshot.scenarios) && customDefaultSnapshot.scenarios.length > 0) {
+          savedScenariosList = JSON.parse(JSON.stringify(customDefaultSnapshot.scenarios));
+          defaultScenarioId = customDefaultSnapshot.defaultId || savedScenariosList[0].id;
+          const targetSc = savedScenariosList.find(s => s.id === defaultScenarioId) || savedScenariosList[0];
+          if (targetSc) {
+            activeScenarioId = targetSc.id;
+            appState = { ...createDefaultState(), ...JSON.parse(JSON.stringify(targetSc.state)) };
+          }
+          syncAllUIControlsFromState();
+          renderSimulation();
+          persistToCloudNow();
+          showToast('تمت استعادة قائمة السيناريوهات الافتراضية الخاصة بك');
+        } else {
+          const builtins = getBuiltinScenarios();
+          builtins.forEach(b => {
+            if (!savedScenariosList.some(s => s.id === b.id)) {
+              savedScenariosList.unshift(b);
+            }
+          });
+          renderSavedScenariosUI();
+          persistToCloudNow();
+          showToast('تمت استعادة السيناريوهات الأساسية');
+        }
       });
 
       // التصدير والاستيراد
@@ -3096,9 +3135,11 @@
 
       document.getElementById('btnExportJson')?.addEventListener('click', () => {
         const payload = {
-          version: 5,
+          version: 6,
           exportedAt: new Date().toISOString(),
           activeScenarioId,
+          defaultScenarioId,
+          customDefaultSnapshot,
           appState,
           savedScenariosList
         };
@@ -3127,6 +3168,12 @@
             }
             if ('activeScenarioId' in parsed) {
               activeScenarioId = parsed.activeScenarioId;
+            }
+            if ('defaultScenarioId' in parsed) {
+              defaultScenarioId = parsed.defaultScenarioId;
+            }
+            if ('customDefaultSnapshot' in parsed) {
+              customDefaultSnapshot = parsed.customDefaultSnapshot;
             }
             syncAllUIControlsFromState();
             renderSimulation();
